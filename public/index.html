@@ -4,176 +4,390 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MUSTAKEEM HAIR CUTTING, MASSAGE & BEAUTY PARLOUR</title>
-<link rel="icon" href="data:,">
-<style>
-:root{--black:#0b0b0b;--gold:#c9a24a;--cream:#f7f1e3}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:var(--black);color:var(--cream)}
-header{text-align:center;padding:50px 20px;border-bottom:1px solid var(--gold)}
-header h1{color:var(--gold);font-size:clamp(1.4rem,4vw,2.4rem);letter-spacing:1px}
-.btns{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-block;padding:12px 22px;border-radius:6px;background:var(--gold);color:var(--black);text-decoration:none;font-weight:600;border:none;cursor:pointer;font-size:1rem}
-.btn.outline{background:transparent;color:var(--gold);border:1px solid var(--gold)}
-section{max-width:1100px;margin:auto;padding:40px 20px}
-h2{color:var(--gold);margin-bottom:20px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
-.card{background:#161616;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden}
-.card img{width:100%;height:200px;object-fit:cover;background:#222}
-.card .body{padding:16px}
-.card .price{color:var(--gold);font-weight:600;margin:6px 0 12px}
-form{max-width:520px;margin:auto;background:#161616;padding:24px;border-radius:12px;border:1px solid #2a2a2a}
-label{display:block;margin-top:12px;font-size:.9rem;color:var(--gold)}
-input,select{width:100%;padding:11px;margin-top:6px;background:#0b0b0b;color:var(--cream);border:1px solid #333;border-radius:6px;font-size:1rem}
-#msg{margin-top:12px;text-align:center}
-.ok{color:#8fd694}.err{color:#ff8a8a}
-footer{text-align:center;padding:30px;border-top:1px solid var(--gold);color:#bbb;line-height:1.8}
-footer a{color:var(--gold)}
-.empty{text-align:center;color:#888}
-.card .ph{height:200px;display:flex;align-items:center;justify-content:center;background:#222;color:#555;font-size:2.4rem}
-.offer{border-color:var(--gold)}
-</style>
+<meta name="description" content="Haircut, beard, massage aur beauty services. Line mein number lein ya online appointment book karein.">
+<meta name="theme-color" content="#070b16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b16'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23e0b45c'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<header>
-  <img id="logo" alt="" hidden style="height:80px;border-radius:12px;margin-bottom:12px">
-  <h1 id="salonName">MUSTAKEEM HAIR CUTTING, MASSAGE & BEAUTY PARLOUR</h1>
-  <div class="btns">
-    <a class="btn" id="callBtn" href="#">📞 Call</a>
-    <a class="btn outline" id="waBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
-    <a class="btn outline" id="mapBtn" href="#" target="_blank" rel="noopener" hidden>📍 Location</a>
-    <a class="btn outline" href="#booking">Appointment</a>
-    <a class="btn outline" href="login.html">Staff / Admin Login</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+</svg>
+
+<div class="notice" id="notice" hidden><div class="wrap"><b id="noticeTag">Notice</b><span id="noticeText"></span></div></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Home">
+      <img id="logo" alt="" hidden>
+      <span><b id="brandMain">MUSTAKEEM</b><small id="brandSub">Hair Cutting, Massage &amp; Beauty Parlour</small></span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#services">Services</a><a href="#gallery" id="navGallery" hidden>Gallery</a><a href="#team">Team</a><a href="#offers" id="navOffers" hidden>Offers</a><a href="#booking">Book</a><a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn hide-m" id="callBtn" href="#"><svg class="ico"><use href="#i-phone"/></svg>Call</a>
+      <a class="btn primary" href="#booking">Line mein number</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg></button>
+  </div>
+  <div class="mnav" id="mnav">
+    <a href="#services">Services</a><a href="#team">Team</a><a href="#booking">Line mein number / Booking</a><a href="#contact">Contact</a>
   </div>
 </header>
 
-<section>
-  <h2>Services & Prices</h2>
-  <div id="services" class="grid"><p class="empty">Loading...</p></div>
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" id="heroEyebrow">Hair Cutting · Massage · Beauty Parlour</span>
+      <h1>Precision grooming, <em>delivered with care.</em></h1>
+      <p class="lead">Haircut, beard, massage aur beauty services, experienced team ke saath. Line mein turant number lein, ya kisi aur din ke liye booking karein. Confirmation seedha WhatsApp par.</p>
+      <div class="cta">
+        <a class="btn primary lg" href="#booking">Line mein number lein <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="btn lg" id="waBtn" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-chat"/></svg>WhatsApp</a>
+      </div>
+      <div class="trust" id="trust"></div>
+    </div>
+    <aside class="hero-side">
+      <figure class="hero-photo" id="heroPhoto" hidden><img id="heroImg" alt=""><figcaption><b id="heroName"></b><span>Owner</span></figcaption></figure>
+      <div class="qcard" id="qcard">
+        <div class="qhead"><h3>Live line</h3><span class="pill" id="qPill">Khula hai</span></div>
+        <div class="qgrid">
+          <div><b id="qWait">0</b><span>Line mein</span></div>
+          <div><b id="qServed">0</b><span>Aaj ho chuke</span></div>
+          <div><b id="qEta">-</b><span>Intezaar</span></div>
+        </div>
+        <p class="qmsg" id="qMsg">Abhi load ho raha hai...</p>
+        <a class="btn primary block" href="#booking" id="qJoin">Line mein number lein</a>
+      </div>
+    </aside>
+  </div>
 </section>
 
-<section id="ownerSec" hidden>
-  <h2>Owner</h2>
-  <div class="grid" style="max-width:320px;margin:auto"><div class="card"><div id="ownerPic"></div><div class="body"><strong id="ownerName"></strong></div></div></div>
+<section id="services">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Services</span><h2>Services &amp; price list</h2><p class="lead">Kisi bhi service par click karein, booking form mein wo apne aap chun li jayegi.</p></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="menu" id="menu"><p class="empty">Loading...</p></div>
+  </div>
 </section>
 
-<section id="offersSec" hidden>
-  <h2>Offers</h2>
-  <div id="offers" class="grid"></div>
+<section class="about" id="gallery" hidden>
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Gallery</span><h2>Hair designs &amp; our work</h2><p class="lead">Pasand ki style dikhayein, hum waisa hi banayenge.</p></div>
+    <div class="tabs" id="galTabs"></div>
+    <div class="gal" id="galGrid"></div>
+  </div>
 </section>
 
-<section>
-  <h2>Hamari Team</h2>
-  <div id="staff" class="grid"><p class="empty">Loading...</p></div>
+<section class="about" id="about" hidden>
+  <div class="wrap owner">
+    <div class="portrait" id="ownerPic"></div>
+    <div>
+      <span class="eyebrow">Owner</span>
+      <h2 id="ownerName"></h2>
+      <p class="lead">Salon ke owner. Appointment ya kisi bhi jaankari ke liye seedha contact kar sakte hain.</p>
+      <div class="cta"><a class="btn" id="ownerCall" href="#"><svg class="ico"><use href="#i-phone"/></svg>Call karein</a><a class="btn" id="ownerWa" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-chat"/></svg>WhatsApp</a></div>
+    </div>
+  </div>
 </section>
 
-<section id="booking">
-  <h2>Online Appointment</h2>
-  <form id="bookForm">
-    <label>Naam<input id="name" required></label>
-    <label>Mobile (10 digit)<input id="phone" type="tel" pattern="[0-9]{10}" required></label>
-    <label>Service
-      <select id="service" required></select>
-    </label>
-    <label>Date & Time<input id="time" type="datetime-local" required></label>
-    <button class="btn" type="submit" style="width:100%;margin-top:18px">Booking Request Bhejein</button>
-    <div id="msg"></div>
-  </form>
+<section id="team">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Our team</span><h2>Experienced hands, every visit</h2></div>
+    <div class="team" id="staff"><p class="empty">Loading...</p></div>
+  </div>
 </section>
+
+<section id="offers" hidden style="padding-top:0">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Offers</span><h2>Current offers</h2></div>
+    <div class="offers" id="offerList"></div>
+  </div>
+</section>
+
+<section id="booking" class="about">
+  <div class="wrap book">
+    <div class="reveal">
+      <span class="eyebrow">Line &amp; appointment</span>
+      <h2>Line mein apna number lein</h2>
+      <p class="lead">Date ya time bharne ki zaroorat nahi. Naam, number aur service batayein, turant aapko line ka number mil jayega.</p>
+      <ol class="steps">
+        <li><div><b>Number turant milta hai</b><span>Submit karte hi screen par aapka number aur aapse pehle kitne log hain, dikh jata hai.</span></div></li>
+        <li><div><b>Salon approve karta hai</b><span>Approve hote hi aapko WhatsApp par message aata hai.</span></div></li>
+        <li><div><b>Baari aane par alert</b><span>Aapse pehle sirf 1 log rehne par WhatsApp par yaad dilayenge.</span></div></li>
+      </ol>
+    </div>
+    <div class="card-form reveal" id="formCard"></div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Visit us</span><h2>Salon par aayein</h2></div>
+    <div class="tiles">
+      <div class="tile"><div class="ic"><svg class="ico"><use href="#i-pin"/></svg></div><h3>Address</h3><p id="addr"></p><a class="btn sm" id="mapBtn" href="#" target="_blank" rel="noopener" hidden>Google Maps par dekhein</a></div>
+      <div class="tile"><div class="ic"><svg class="ico"><use href="#i-clock"/></svg></div><h3>Timing</h3><p id="hours">Timing ke liye call ya WhatsApp karein.</p></div>
+      <div class="tile"><div class="ic"><svg class="ico"><use href="#i-phone"/></svg></div><h3>Contact</h3><p id="phoneTxt"></p><a class="btn sm" id="callBtn2" href="#"><svg class="ico"><use href="#i-phone"/></svg>Call</a> <a class="btn sm" id="footWa" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-chat"/></svg>WhatsApp</a></div>
+      <div class="tile qr" id="qrBox" hidden><h3>UPI payment</h3><img id="qrImg" alt="UPI QR"><p id="upiId" style="font-size:14px;color:var(--text-2)"></p></div>
+    </div>
+  </div>
+</section>
+</main>
 
 <footer>
-  <div id="addr"></div>
-  <div id="hours"></div>
-  <div id="qrBox" hidden style="margin:14px 0"><div>UPI se payment</div><img id="qrImg" alt="UPI QR" style="width:170px;background:#fff;border-radius:8px;margin-top:8px"><div id="upiId"></div></div>
-  <a id="footWa" href="#" target="_blank" rel="noopener">WhatsApp par baat karein</a>
+  <div class="wrap">
+    <span>&copy; <span id="yr"></span> <span id="salonName"></span></span>
+    <a href="login.html">Staff / Admin login</a>
+  </div>
 </footer>
+<a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="WhatsApp par baat karein"><svg class="ico"><use href="#i-chat"/></svg></a>
+<div id="toasts"></div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const C = window.SALON_CONFIG;
 const configured = !C.supabaseUrl.includes('YOUR-');
-const sb = configured ? supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
-const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const safeUrl = u => /^https?:\/\//i.test(u || '') ? esc(u) : '';
-const pic = (u, icon) => safeUrl(u) ? `<img src="${safeUrl(u)}" alt="" loading="lazy">` : `<div class="ph">${icon}</div>`;
-
+const sb = configured && window.supabase ? supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const isUrl = u => /^https?:\/\//i.test(u || '');
+const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const portrait = (url, name) => `<div class="portrait">${isUrl(url) ? `<img src="${esc(url)}" alt="${esc(name)}" loading="lazy">` : `<span class="mono">${esc(initials(name))}</span>`}</div>`;
+const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
+const pad = n => String(n).padStart(2, '0');
+const istToday = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+const CATS = [['haircut', 'Haircut'], ['beard', 'Beard'], ['head_massage', 'Head Massage'], ['body_massage', 'Body Massage'], ['beauty', 'Beauty']];
+const GCATS = { hair: 'Hair designs', beard: 'Beard styles', beauty: 'Beauty', massage: 'Massage', salon: 'Salon' };
+let SERVICES = [], STAFF = [], GALLERY = [], CFG = {}, STATS = { waiting: 0, pending: 0, served: 0 };
+let activeCat = 'all', activeGal = 'all', MODE = 'queue';
+
+$('yr').textContent = new Date().getFullYear();
+
+// Admin ne band lagaya hai?
+function closedMsg() {
+  if (!CFG.is_closed) return null;
+  if (CFG.closed_until && istToday() > String(CFG.closed_until).slice(0, 10)) return null;
+  return CFG.closed_message || 'Salon abhi band hai.';
+}
+
 // Dashboard > Settings ki value pehle, warna config.js ki
 function applySettings(s) {
   const S = { name: C.name, phone: C.phone, whatsapp: C.whatsapp, address: C.address, owner_name: C.owner?.name, owner_photo: C.owner?.photo };
-  if (s) { if (s.salon_name) S.name = s.salon_name; for (const k of ['phone', 'whatsapp', 'address', 'owner_name', 'owner_photo']) if (s[k]) S[k] = s[k]; }
+  if (s) { CFG = s; if (s.salon_name) S.name = s.salon_name; for (const k of ['phone', 'whatsapp', 'address', 'owner_name', 'owner_photo']) if (s[k]) S[k] = s[k]; window.SalonTheme.apply(s.theme); }
+  const parts = String(S.name || '').trim().split(/\s+/);
+  const main = parts.shift() || 'SALON', sub = parts.join(' ');
+  $('brandMain').textContent = main; $('brandSub').textContent = sub; $('brandSub').hidden = !sub;
+  if (sub) $('heroEyebrow').textContent = sub.replace(/,/g, ' ·').replace(/&/g, '·').replace(/·\s*·/g, '·');
   $('salonName').textContent = S.name; document.title = S.name;
-  $('callBtn').href = 'tel:' + S.phone;
-  $('waBtn').href = 'https://wa.me/' + S.whatsapp; $('footWa').href = 'https://wa.me/' + S.whatsapp;
-  $('addr').textContent = S.address || '';
+  const tel = 'tel:' + String(S.phone || '').replace(/\s/g, '');
+  for (const id of ['callBtn', 'callBtn2', 'ownerCall']) $(id).href = tel;
+  const wa = 'https://wa.me/' + String(S.whatsapp || '').replace(/\D/g, '');
+  for (const id of ['waBtn', 'footWa', 'ownerWa', 'fab']) $(id).href = wa;
+  $('phoneTxt').textContent = S.phone || ''; $('addr').textContent = S.address || '';
+  if (S.owner_name) {
+    $('about').hidden = false; $('ownerName').textContent = S.owner_name;
+    $('ownerPic').innerHTML = isUrl(S.owner_photo) ? `<img src="${esc(S.owner_photo)}" alt="${esc(S.owner_name)}">` : `<span class="mono">${esc(initials(S.owner_name))}</span>`;
+    if (isUrl(S.owner_photo)) { $('heroPhoto').hidden = false; $('heroImg').src = S.owner_photo; $('heroImg').alt = S.owner_name; $('heroName').textContent = S.owner_name; $('about').hidden = false; }
+  }
   if (s) {
-    if (safeUrl(s.logo_url)) { $('logo').src = s.logo_url; $('logo').hidden = false; }
-    if (safeUrl(s.map_url)) { $('mapBtn').href = s.map_url; $('mapBtn').hidden = false; }
-    $('hours').textContent = s.open_hours ? 'Timing: ' + s.open_hours : '';
-    if (S.owner_name) { $('ownerSec').hidden = false; $('ownerName').textContent = S.owner_name; $('ownerPic').innerHTML = pic(S.owner_photo, '👤'); }
-    if (safeUrl(s.upi_qr_url)) { $('qrBox').hidden = false; $('qrImg').src = s.upi_qr_url; $('upiId').textContent = s.upi_id ? 'UPI: ' + s.upi_id : ''; }
+    if (isUrl(s.logo_url)) { $('logo').src = s.logo_url; $('logo').hidden = false; }
+    if (isUrl(s.map_url)) { $('mapBtn').href = s.map_url; $('mapBtn').hidden = false; }
+    if (s.open_hours) $('hours').textContent = s.open_hours;
+    if (isUrl(s.upi_qr_url)) { $('qrBox').hidden = false; $('qrImg').src = s.upi_qr_url; $('upiId').textContent = s.upi_id ? 'UPI ID: ' + s.upi_id : ''; }
   }
+  const cm = closedMsg();
+  $('notice').hidden = !(cm || (s && s.notice_text));
+  $('notice').className = 'notice' + (cm ? ' closed' : '');
+  $('noticeTag').textContent = cm ? 'Salon band' : 'Notice';
+  $('noticeText').textContent = cm || (s && s.notice_text) || '';
+  renderTrust(); renderQueue(); syncFormState();
 }
-applySettings(null);
 
-async function load() {
-  if (!sb) {
-    document.getElementById('services').innerHTML = '<p class="empty">config.js mein Supabase URL/key daalein.</p>';
-    document.getElementById('staff').innerHTML = '';
-    return;
-  }
-  const [{ data: services }, { data: staff }, { data: offers }, { data: cfg }] = await Promise.all([
-    sb.from('services').select('id,name,price,category,photo_url').eq('active', true).order('category'),
-    sb.from('staff_public').select('name,designation,experience_years,photo_url'),
-    sb.from('offers').select('title,description').eq('active', true).order('created_at', { ascending: false }),
-    sb.from('settings_public').select('*').maybeSingle()
-  ]);
-  if (cfg) applySettings(cfg);
-  if ((offers || []).length) {
-    document.getElementById('offersSec').hidden = false;
-    document.getElementById('offers').innerHTML = offers.map(o => `<div class="card offer"><div class="body"><strong>${esc(o.title)}</strong><div>${esc(o.description)}</div></div></div>`).join('');
-  }
-  const sel = document.getElementById('service');
-  sel.innerHTML = (services || []).map(s => `<option value="${s.id}">${esc(s.name)} — ₹${Number(s.price)}</option>`).join('');
-  document.getElementById('services').innerHTML = (services || []).length ? services.map(s => `
-    <div class="card">${pic(s.photo_url, '✂️')}
-      <div class="body"><strong>${esc(s.name)}</strong><div class="price">₹${Number(s.price)}</div>
-      <a class="btn" href="#booking" onclick="document.getElementById('service').value='${s.id}'">Book karein</a></div></div>`).join('')
+function renderTrust() {
+  const items = [];
+  if (SERVICES.length) items.push([SERVICES.length, 'Services']);
+  if (STAFF.length) items.push([STAFF.length, STAFF.length === 1 ? 'Expert barber' : 'Experts on team']);
+  const maxExp = Math.max(0, ...STAFF.map(p => Number(p.experience_years || 0)));
+  if (maxExp > 0) items.push([maxExp + '+ yrs', 'Experience']);
+  if (CFG.open_hours) items.push([CFG.open_hours, 'Open hours']);
+  $('trust').innerHTML = items.map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+// ---- Live line ----
+const etaText = () => { const n = Number(STATS.waiting) || 0, m = Number(CFG.avg_minutes) || 20; return n ? '~' + n * m + ' min' : 'Koi nahi'; };
+function renderQueue() {
+  const cm = closedMsg();
+  $('qWait').textContent = STATS.waiting; $('qServed').textContent = STATS.served; $('qEta').textContent = etaText();
+  $('qPill').textContent = cm ? 'Band hai' : 'Khula hai'; $('qPill').classList.toggle('off', !!cm);
+  $('qMsg').textContent = cm ? cm : (STATS.waiting ? `Abhi ${STATS.waiting} log line mein hain. Number lete hi aapka number turant mil jayega.` : 'Abhi line khaali hai. Abhi number lein, jaldi baari aayegi.');
+  $('qJoin').hidden = !!cm;
+  const live = $('qLive'); if (live) live.textContent = STATS.waiting ? `Abhi ${STATS.waiting} log line mein hain (lagbhag ${STATS.waiting * (Number(CFG.avg_minutes) || 20)} minute).` : 'Abhi line khaali hai.';
+}
+async function refreshQueue() {
+  if (!sb) return;
+  try { const { data } = await sb.rpc('queue_stats'); if (data) { STATS = data; renderQueue(); } } catch (e) {}
+}
+
+// ---- Services menu ----
+function renderMenu() {
+  const present = CATS.filter(([k]) => SERVICES.some(s => s.category === k));
+  $('tabs').innerHTML = present.length > 1 ? [['all', 'All'], ...present].map(([k, l]) => `<button class="chip ${k === activeCat ? 'on' : ''}" data-c="${k}">${l}</button>`).join('') : '';
+  const show = present.filter(([k]) => activeCat === 'all' || k === activeCat);
+  $('menu').innerHTML = show.length ? show.map(([k, l]) => `<div class="cat"><h3>${l}</h3>${SERVICES.filter(s => s.category === k).map(s => `
+    <button class="svc" data-id="${s.id}">${isUrl(s.photo_url) ? `<img src="${esc(s.photo_url)}" alt="" loading="lazy">` : ''}
+      <div><span class="nm">${esc(s.name)}</span>${s.duration_min ? `<small>${Number(s.duration_min)} min</small>` : ''}</div>
+      <span class="dots"></span><span class="pr">${rupee(s.price)}</span></button>`).join('')}</div>`).join('')
     : '<p class="empty">Abhi services add nahi hui hain.</p>';
-  document.getElementById('staff').innerHTML = (staff || []).length ? staff.map(p => `
-    <div class="card">${pic(p.photo_url, '👤')}
-      <div class="body"><strong>${esc(p.name)}</strong><div>${esc(p.designation)}</div><div class="price">${Number(p.experience_years || 0)} saal experience</div></div></div>`).join('')
-    : '<p class="empty">Staff profile abhi add nahi hui hain.</p>';
 }
-
-document.getElementById('bookForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const msg = document.getElementById('msg');
-  const tv = document.getElementById('time').value;
-  if (!tv || !document.getElementById('service').value) { msg.className = 'err'; msg.textContent = 'Service aur date/time chuniye'; return; }
-  const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
-  msg.className = ''; msg.textContent = 'Bhej rahe hain...';
-  let r;
-  try {
-    r = await fetch('/api/booking', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: document.getElementById('name').value,
-        phone: document.getElementById('phone').value,
-        service_id: document.getElementById('service').value,
-        starts_at: new Date(tv).toISOString()
-      })
-    });
-  } catch (_) { btn.disabled = false; msg.className = 'err'; msg.textContent = 'Internet check karein aur dobara try karein'; return; }
-  const data = await r.json().catch(() => ({}));
-  btn.disabled = false;
-  if (!r.ok) { msg.className = 'err'; msg.textContent = data.error || 'Booking fail hui'; return; }
-  msg.className = 'ok';
-  msg.textContent = 'Booking request save ho gayi hai. Salon se confirmation ka intezaar karein.';
-  e.target.reset();
+$('tabs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { activeCat = b.dataset.c; renderMenu(); } });
+$('menu').addEventListener('click', e => {
+  const b = e.target.closest('.svc'); if (!b) return;
+  showForm(); $('service').value = b.dataset.id;
+  $('booking').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => $('name').focus({ preventScroll: true }), 500);
 });
 
+// ---- Gallery + lightbox ----
+let lbIdx = 0, lbList = [];
+function renderGallery() {
+  $('gallery').hidden = !GALLERY.length; $('navGallery').hidden = !GALLERY.length;
+  if (!GALLERY.length) return;
+  const cats = [...new Set(GALLERY.map(g => g.category))];
+  $('galTabs').innerHTML = cats.length > 1 ? [['all', 'All'], ...cats.map(c => [c, GCATS[c] || c])].map(([k, l]) => `<button class="chip ${k === activeGal ? 'on' : ''}" data-g="${esc(k)}">${esc(l)}</button>`).join('') : '';
+  lbList = GALLERY.filter(g => activeGal === 'all' || g.category === activeGal);
+  $('galGrid').innerHTML = lbList.map((g, i) => `<figure data-i="${i}"><img src="${esc(g.image_url)}" alt="${esc(g.caption || 'Hair design')}" loading="lazy">${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}</figure>`).join('');
+}
+$('galTabs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { activeGal = b.dataset.g; renderGallery(); } });
+$('galGrid').addEventListener('click', e => { const f = e.target.closest('figure'); if (f) openLb(Number(f.dataset.i)); });
+function openLb(i) {
+  lbIdx = (i + lbList.length) % lbList.length; const g = lbList[lbIdx];
+  let lb = $('lb'); if (!lb) { lb = document.createElement('div'); lb.id = 'lb'; lb.className = 'lb'; document.body.appendChild(lb); lb.onclick = e => { if (e.target === lb || e.target.dataset.x) lb.remove(); else if (e.target.dataset.d) openLb(lbIdx + Number(e.target.dataset.d)); }; }
+  lb.innerHTML = `<button class="x" data-x="1" aria-label="Band karein">&times;</button><button class="pv" data-d="-1" aria-label="Pichhla">&lsaquo;</button><img src="${esc(g.image_url)}" alt="${esc(g.caption || '')}"><button class="nx" data-d="1" aria-label="Agla">&rsaquo;</button>${g.caption ? `<p>${esc(g.caption)}</p>` : ''}`;
+}
+addEventListener('keydown', e => { const lb = $('lb'); if (!lb) return; if (e.key === 'Escape') lb.remove(); if (e.key === 'ArrowRight') openLb(lbIdx + 1); if (e.key === 'ArrowLeft') openLb(lbIdx - 1); });
+
+async function load() {
+  if (!sb) { $('menu').innerHTML = '<p class="empty">Website abhi setup ho rahi hai.</p>'; $('staff').innerHTML = ''; return; }
+  const [{ data: services }, { data: staff }, { data: offers }, { data: cfg }, { data: gal }] = await Promise.all([
+    sb.from('services').select('id,name,price,category,photo_url,duration_min').eq('active', true).order('price'),
+    sb.from('staff_public').select('name,designation,experience_years,photo_url'),
+    sb.from('offers').select('title,description').eq('active', true).order('created_at', { ascending: false }),
+    sb.from('settings_public').select('*').maybeSingle(),
+    sb.from('gallery').select('image_url,caption,category').eq('active', true).order('created_at', { ascending: false }),
+  ]);
+  SERVICES = services || []; STAFF = staff || []; GALLERY = gal || [];
+  if (cfg) applySettings(cfg); else renderTrust();
+  renderMenu(); renderGallery();
+  fillServiceSelect();
+  if ((offers || []).length) {
+    $('offers').hidden = false; $('navOffers').hidden = false;
+    $('offerList').innerHTML = offers.map(o => `<div class="offer"><span class="tag">Offer</span><h3>${esc(o.title)}</h3><p>${esc(o.description)}</p></div>`).join('');
+  }
+  $('staff').innerHTML = STAFF.length ? STAFF.map(p => `<div class="member">${portrait(p.photo_url, p.name)}<div class="info"><h3>${esc(p.name)}</h3>${p.designation ? `<p>${esc(p.designation)}</p>` : ''}${Number(p.experience_years) ? `<span class="exp">${Number(p.experience_years)} saal experience</span>` : ''}</div></div>`).join('')
+    : '<p class="empty">Team ki profiles jald hi yahan dikhengi.</p>';
+  refreshQueue();
+}
+function fillServiceSelect() { const el = $('service'); if (el) el.innerHTML = SERVICES.map(s => `<option value="${s.id}">${esc(s.name)} — ${rupee(s.price)}</option>`).join(''); }
+applySettings(null);
+
+// ---- Booking form: line (default) ya custom ----
+function formHtml() {
+  return `<form id="bookForm" novalidate>
+    <h3>Line mein number lein</h3>
+    <div class="closedbox" id="closedBox" hidden></div>
+    <label class="field"><span>Aapka naam</span><input id="name" autocomplete="name" placeholder="Poora naam" required></label>
+    <label class="field"><span>Mobile number</span><div class="phone-in"><i>+91</i><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10 digit number" required></div></label>
+    <label class="field"><span>Service</span><select id="service" required></select></label>
+    <div class="qnote" id="queueNote"><b>Aaj ki line &mdash; date ya time ki zaroorat nahi</b><span id="qLive"></span></div>
+    <label class="field" id="customBox" hidden><span>Kis din aur kitne baje?</span><input id="time" type="datetime-local" required></label>
+    <button class="btn primary lg block" type="submit" id="submitBtn">Line mein number lein</button>
+    <div class="err" id="msg" role="alert"></div>
+    <p class="alt"><button type="button" class="linkbtn" id="toggleMode">Kisi aur din ya time ke liye? Custom booking</button></p>
+    <p class="fine">Number turant milta hai. Salon approve karega to WhatsApp par message aayega. Koi advance payment nahi.</p>
+  </form>`;
+}
+function setMinTime() { const t = $('time'); if (!t) return; const d = new Date(Date.now() + 30 * 60000); t.min = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function setMode(m) {
+  MODE = m;
+  $('customBox').hidden = m !== 'custom'; $('queueNote').hidden = m === 'custom';
+  $('bookForm').querySelector('h3').textContent = m === 'custom' ? 'Custom booking' : 'Line mein number lein';
+  $('submitBtn').textContent = m === 'custom' ? 'Booking request bhejein' : 'Line mein number lein';
+  $('toggleMode').textContent = m === 'custom' ? 'Wapas aaj ki line mein aayein' : 'Kisi aur din ya time ke liye? Custom booking';
+  $('msg').textContent = ''; syncFormState();
+}
+function syncFormState() {
+  const box = $('closedBox'); if (!box) return;
+  const cm = closedMsg();
+  box.hidden = !cm || MODE === 'custom' && !!CFG.closed_until;
+  if (!box.hidden) box.innerHTML = `<b>Salon band hai.</b> ${esc(cm)}`;
+  $('submitBtn').disabled = !!cm && MODE === 'queue';
+  renderQueue();
+}
+function bindForm() {
+  $('bookForm').addEventListener('submit', submitBooking);
+  $('toggleMode').onclick = () => setMode(MODE === 'queue' ? 'custom' : 'queue');
+  fillServiceSelect(); setMinTime(); setMode(MODE);
+}
+function showForm() { if (!$('bookForm')) { $('formCard').innerHTML = formHtml(); bindForm(); } }
+async function submitBooking(e) {
+  e.preventDefault();
+  const msg = $('msg'); msg.textContent = '';
+  const name = $('name').value.trim(), phone = $('phone').value.replace(/\D/g, '').slice(-10), sid = $('service').value, tv = $('time').value;
+  if (!name) { msg.textContent = 'Apna naam likhein'; return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { msg.textContent = 'Sahi 10 digit mobile number likhein'; return; }
+  if (!sid) { msg.textContent = 'Service chuniye'; return; }
+  if (MODE === 'custom' && (!tv || new Date(tv) < new Date())) { msg.textContent = 'Aage ka date aur time chuniye'; return; }
+  const btn = $('submitBtn'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Bhej rahe hain...';
+  let r;
+  try {
+    r = await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone, service_id: sid, mode: MODE, ...(MODE === 'custom' ? { starts_at: new Date(tv).toISOString() } : {}) }) });
+  } catch (_) { btn.disabled = false; btn.textContent = label; msg.textContent = 'Internet check karein aur dobara try karein'; return; }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { btn.disabled = false; btn.textContent = label; msg.textContent = data.error || 'Booking nahi ho payi. Dobara try karein.'; if (data.closed) refreshQueue(); return; }
+  const svc = SERVICES.find(s => s.id === sid);
+  if (data.kind === 'queue') {
+    const eta = data.ahead ? ` (lagbhag ${data.wait_min} minute)` : '';
+    $('formCard').innerHTML = `<div class="done"><div class="token"><small>Aapka number</small><b>#${data.queue_no}</b></div>
+      <h3>${data.already ? 'Aap pehle se line mein hain' : 'Aap line mein shamil ho gaye'}</h3>
+      <p>Aapse pehle: <b>${data.ahead} log</b>${esc(eta)}</p><p>Salon approve karte hi aapko WhatsApp par message aayega.</p>
+      <div class="sum"><div><span>Naam</span><b>${esc(name)}</b></div><div><span>Service</span><b>${esc(svc ? svc.name : '')}</b></div><div><span>Status</span><b>${data.status === 'confirmed' ? 'Approved' : 'Approval ka intezaar'}</b></div></div>
+      <button class="btn" id="again">Wapas</button></div>`;
+  } else {
+    $('formCard').innerHTML = `<div class="done"><div class="tick"><svg class="ico"><use href="#i-check"/></svg></div><h3>Request mil gayi</h3><p>Salon approve karega to WhatsApp par message aayega.</p>
+      <div class="sum"><div><span>Naam</span><b>${esc(name)}</b></div><div><span>Service</span><b>${esc(svc ? svc.name : '')}</b></div>
+      <div><span>Time</span><b>${esc(new Date(tv).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }))}</b></div></div><button class="btn" id="again">Wapas</button></div>`;
+  }
+  $('again').onclick = () => { MODE = 'queue'; showForm(); };
+  refreshQueue();
+}
+$('formCard').innerHTML = formHtml(); bindForm();
+
+// ---- Nav, reveal ----
+$('burger').onclick = () => { const o = $('mnav').classList.toggle('open'); $('burger').setAttribute('aria-expanded', o); };
+$('mnav').addEventListener('click', e => { if (e.target.tagName === 'A') $('mnav').classList.remove('open'); });
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .12 }) : null;
+const revealEls = [...document.querySelectorAll('.reveal')];
+revealEls.forEach(el => io ? io.observe(el) : el.classList.add('in'));
+let tick = false;
+const sweep = () => { tick = false; revealEls.forEach(el => { if (!el.classList.contains('in') && el.getBoundingClientRect().top < innerHeight - 40) el.classList.add('in'); }); };
+addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(sweep); } }, { passive: true });
+setTimeout(sweep, 1500);
+
 load();
+setInterval(refreshQueue, 20000);
 </script>
 </body>
 </html>

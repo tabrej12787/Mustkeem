@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pehli baar setup</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c0e'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23c9a45e'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/base.css"><link rel="stylesheet" href="assets/auth.css">
+</head><body class="auth">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-ok" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol></svg>
+<section class="aside">
+  <div class="logo"><b id="bm">MUSTAKEEM</b><small id="bs"></small></div>
+  <div>
+    <h1>Bas ek minute ka <em>setup.</em></h1>
+    <p>Owner ka account banayein. Ye sirf ek baar hota hai, uske baad ye page apne aap band ho jata hai.</p>
+    <ul>
+      <li><svg class="ico"><use href="#i-ok"/></svg>Apna email aur password chuniye</li>
+      <li><svg class="ico"><use href="#i-ok"/></svg>Setup code (VERCEL-ENV.txt mein SETUP_CODE)</li>
+      <li><svg class="ico"><use href="#i-ok"/></svg>Phir login karke Settings bharein</li>
+    </ul>
+  </div>
+  <a class="back" href="index.html">&larr; Website par wapas</a>
+</section>
+<section class="panel-r">
+  <div class="box">
+    <div class="mlogo"><b id="bm2">MUSTAKEEM</b></div>
+    <div id="state"><p class="sub">Check ho raha hai...</p></div>
+    <form id="f" novalidate hidden>
+      <h2>Owner account banayein</h2>
+      <p class="sub">Ye account poore salon ka malik hoga.</p>
+      <label class="field"><span>Aapka naam</span><input id="fn" autocomplete="name" placeholder="Poora naam" required></label>
+      <label class="field"><span>Email</span><input id="em" type="email" autocomplete="username" placeholder="aap@example.com" required></label>
+      <label class="field"><span>Password (kam se kam 8 akshar)</span><div class="pw"><input id="pw" type="password" autocomplete="new-password" required><button type="button" id="eye">Dikhayein</button></div></label>
+      <label class="field"><span>Setup code</span><input id="code" autocomplete="off" placeholder="VERCEL-ENV.txt wala SETUP_CODE" required></label>
+      <button class="btn primary lg block" type="submit" id="go">Account banayein</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+  </div>
+</section>
+<script src="config.js"></script>
+<script>
+const C = window.SALON_CONFIG; const $ = id => document.getElementById(id);
+const parts = String(C.name || 'SALON').trim().split(/\s+/); $('bm').textContent = parts[0]; $('bm2').textContent = parts[0]; $('bs').textContent = parts.slice(1).join(' ');
+const show = html => { $('state').innerHTML = html; };
+fetch('/api/setup').then(r => r.json().then(d => ({ ok: r.ok, d }))).then(({ ok, d }) => {
+  if (!ok) return show(`<h2>Setup abhi nahi ho sakta</h2><p class="sub">${(d.error || 'Server error').replace(/</g, '&lt;')}</p>`);
+  if (!d.needs_setup) return show('<h2>Setup ho chuka hai</h2><p class="sub">Owner account pehle se bana hua hai.</p><a class="btn primary lg block" href="login.html">Login par jayein</a>');
+  $('state').hidden = true; $('f').hidden = false;
+}).catch(() => show('<h2>Server se connect nahi hua</h2><p class="sub">Ye page Vercel par deploy hone ke baad hi chalta hai.</p>'));
+$('eye').onclick = () => { const h = $('pw').type === 'password'; $('pw').type = h ? 'text' : 'password'; $('eye').textContent = h ? 'Chhupayein' : 'Dikhayein'; };
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); $('err').textContent = '';
+  if ($('pw').value.length < 8) { $('err').textContent = 'Password kam se kam 8 akshar ka rakhein'; return; }
+  $('go').disabled = true; $('go').textContent = 'Ban raha hai...';
+  const r = await fetch('/api/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ full_name: $('fn').value, email: $('em').value, password: $('pw').value, code: $('code').value.trim() }) }).catch(() => null);
+  const d = r ? await r.json().catch(() => ({})) : {};
+  if (!r || !r.ok) { $('go').disabled = false; $('go').textContent = 'Account banayein'; $('err').textContent = d.error || 'Server se connect nahi hua'; return; }
+  $('f').hidden = true; $('state').hidden = false;
+  show('<h2>Account ban gaya</h2><p class="sub">Ab login karein aur Settings mein salon ki details check kar lein.</p><a class="btn primary lg block" href="login.html">Login par jayein</a>');
+});
+</script></body></html>

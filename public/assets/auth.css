@@ -1,0 +1,27 @@
+/* Login + first-time setup */
+body.auth{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
+.aside{position:relative;padding:56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border-right:1px solid var(--line);
+  background:radial-gradient(700px 420px at 0% 0%,rgba(var(--accent-rgb),.16),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.018) 0 1px,transparent 1px 22px),var(--bg-2)}
+.aside .logo b{display:block;font:600 24px/1 var(--serif);letter-spacing:.18em;color:var(--accent)}
+.aside .logo small{display:block;margin-top:7px;font-size:10px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+.aside h1{font:600 clamp(32px,3.6vw,46px)/1.12 var(--serif);margin:0;letter-spacing:-.01em;max-width:440px}
+.aside h1 em{color:var(--accent);font-style:italic}
+.aside p{color:var(--text-2);max-width:400px;margin:18px 0 0}
+.aside ul{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:12px;color:var(--text-2);font-size:14px}
+.aside li{display:flex;gap:10px;align-items:center}.aside li .ico{color:var(--accent);width:16px;height:16px}
+.aside .back{color:var(--muted);font-size:13px;text-decoration:none}.aside .back:hover{color:var(--accent)}
+.panel-r{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.box{width:min(400px,100%)}
+.box h2{font:600 28px/1.2 var(--serif);margin:0 0 6px}
+.box .sub{color:var(--text-2);margin:0 0 28px;font-size:14.5px}
+.box .field{margin-bottom:16px}
+.pw{position:relative}.pw input{padding-right:64px;width:100%}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);font:600 12px var(--sans);cursor:pointer;padding:8px}
+.pw button:hover{color:var(--accent)}
+.err{color:var(--danger);font-size:13.5px;margin-top:14px;min-height:20px}
+.okmsg{color:var(--ok)}
+.note{margin-top:26px;color:var(--muted);font-size:13px;line-height:1.6}
+.note a{color:var(--accent)}
+@media (max-width:860px){body.auth{grid-template-columns:1fr}.aside{display:none}.panel-r{min-height:100vh}
+  .mlogo{display:block!important;text-align:center;margin-bottom:34px}}
+.mlogo{display:none}.mlogo b{display:block;font:600 22px var(--serif);letter-spacing:.18em;color:var(--accent)}

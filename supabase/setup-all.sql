@@ -1,5 +1,9 @@
--- MUSTAKEEM HAIR CUTTING, MASSAGE & BEAUTY PARLOUR - Supabase schema + RLS
--- Supabase SQL Editor mein poora paste karke Run karein.
+-- =====================================================================
+-- MUSTAKEEM SALON - POORA DATABASE SETUP (sirf ek file, ek baar Run)
+-- Supabase > SQL Editor > New query > ye poori file paste karein > Run.
+-- Dobara Run karne se kuch bigadta nahi (purana data aur aapki edit ki hui settings safe rehti hain).
+-- =====================================================================
+
 create extension if not exists "pgcrypto";
 
 create table if not exists profiles (
@@ -60,6 +64,17 @@ create table if not exists bookings (
   payment_method text check (payment_method in ('cash','upi') or payment_method is null),
   created_at timestamptz default now()
 );
+-- Line (queue) ke liye: kind='queue' wali booking ko roz ka apna number milta hai
+alter table bookings add column if not exists kind text not null default 'scheduled';
+alter table bookings add column if not exists queue_no int;
+alter table bookings add column if not exists queue_date date;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'bookings_kind_check') then
+    alter table bookings add constraint bookings_kind_check check (kind in ('queue','scheduled'));
+  end if;
+end $$;
+create unique index if not exists bookings_queue_uniq on bookings(queue_date, queue_no) where kind = 'queue';
+create index if not exists bookings_queue_idx on bookings(queue_date, status) where kind = 'queue';
 create index if not exists bookings_starts_idx on bookings(starts_at);
 create index if not exists bookings_phone_idx on bookings(customer_phone);
 
@@ -80,6 +95,24 @@ create table if not exists settings (
   updated_at timestamptz default now()
 );
 insert into settings (id) values (1) on conflict do nothing;
+
+-- Chutti/band notice, theme colour, intezaar ka andaza
+alter table settings add column if not exists theme text;
+alter table settings add column if not exists is_closed boolean not null default false;
+alter table settings add column if not exists closed_until date;
+alter table settings add column if not exists closed_message text;
+alter table settings add column if not exists notice_text text;
+alter table settings add column if not exists avg_minutes int not null default 20;
+
+-- Gallery: baal ke designs, kaam ki photos, salon ki photos
+create table if not exists gallery (
+  id uuid primary key default gen_random_uuid(),
+  image_url text not null,
+  caption text,
+  category text not null default 'hair',
+  active boolean not null default true,
+  created_at timestamptz default now()
+);
 
 -- WhatsApp chatbot state: sirf server (service role) use karta hai
 create table if not exists whatsapp_sessions (
@@ -102,6 +135,7 @@ alter table customers enable row level security;
 alter table bookings enable row level security;
 alter table expenses enable row level security;
 alter table settings enable row level security;
+alter table gallery enable row level security;
 alter table whatsapp_sessions enable row level security;
 
 -- profiles: khud ki row, owner/admin sab dekh sakte hain
@@ -151,9 +185,28 @@ create policy bookings_manage on bookings for all using (current_role_name() in 
 drop policy if exists settings_manage on settings;
 create policy settings_manage on settings for all using (current_role_name() in ('owner','admin')) with check (current_role_name() in ('owner','admin'));
 create or replace view settings_public as
-  select salon_name, phone, whatsapp, address, map_url, open_hours, owner_name, owner_photo, logo_url, upi_id, upi_qr_url
+  select salon_name, phone, whatsapp, address, map_url, open_hours, owner_name, owner_photo, logo_url, upi_id, upi_qr_url,
+         theme, is_closed, closed_until, closed_message, notice_text, avg_minutes
   from settings where id = 1;
 grant select on settings_public to anon, authenticated;
+
+-- gallery: public sirf active photos dekh sakta hai, owner/admin sab manage karte hain
+drop policy if exists gallery_read on gallery;
+create policy gallery_read on gallery for select using (active = true or current_role_name() in ('owner','admin'));
+drop policy if exists gallery_manage on gallery;
+create policy gallery_manage on gallery for all using (current_role_name() in ('owner','admin')) with check (current_role_name() in ('owner','admin'));
+
+-- Website par live line: kitne log intezaar mein, kitne ho chuke (sirf ginti, kisi ka naam/number nahi)
+create or replace function queue_stats() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'date',    (now() at time zone 'Asia/Kolkata')::date,
+    'waiting', (select count(*) from bookings where kind = 'queue' and status = 'confirmed' and queue_date = (now() at time zone 'Asia/Kolkata')::date),
+    'pending', (select count(*) from bookings where kind = 'queue' and status = 'pending'   and queue_date = (now() at time zone 'Asia/Kolkata')::date),
+    'served',  (select count(*) from bookings where status = 'done' and (starts_at at time zone 'Asia/Kolkata')::date = (now() at time zone 'Asia/Kolkata')::date)
+  )
+$$;
+grant execute on function queue_stats() to anon, authenticated;
 
 -- whatsapp_sessions: koi policy nahi = client access band
 
@@ -165,3 +218,38 @@ drop policy if exists photos_manage on storage.objects;
 create policy photos_manage on storage.objects for all
   using (bucket_id = 'salon-photos' and current_role_name() in ('owner','admin'))
   with check (bucket_id = 'salon-photos' and current_role_name() in ('owner','admin'));
+
+-- =====================================================================
+-- Salon ki details (sirf tab bharti hain jab Settings mein khaali hon, aapki edit overwrite nahi hoti)
+-- =====================================================================
+update settings set
+  salon_name     = coalesce(salon_name, 'MUSTAKEEM HAIR CUTTING, MASSAGE & BEAUTY PARLOUR'),
+  phone          = coalesce(phone, '+917393917402'),
+  whatsapp       = coalesce(whatsapp, '917393917402'),
+  address        = coalesce(address, 'PATEL NAGAR AKABARPUR AMBEDKAR NAGAR'),
+  owner_name     = coalesce(owner_name, 'TABBO'),
+  admin_whatsapp = coalesce(admin_whatsapp, '917393917402')
+where id = 1;
+
+-- =====================================================================
+-- NAMUNE services (sirf tab jab services table bilkul khaali ho).
+-- !! Ye prices andaze ke hain. Dashboard > Services & Offers mein apni asli price kar lein. !!
+-- =====================================================================
+insert into services (category, name, price, duration_min)
+select * from (values
+  ('haircut',      'Haircut',      100, 30),
+  ('beard',        'Beard Trim',    50, 15),
+  ('head_massage', 'Head Massage', 150, 20),
+  ('body_massage', 'Body Massage', 500, 60),
+  ('beauty',       'Facial',       300, 45)
+) as v(category, name, price, duration_min)
+where not exists (select 1 from services);
+
+-- =====================================================================
+-- Purane data ka phone format theek karna (10 digit -> 91XXXXXXXXXX). Naye setup par kuch nahi karta.
+-- =====================================================================
+insert into customers (phone, name)
+  select '91' || phone, name from customers where length(phone) = 10
+  on conflict (phone) do nothing;
+update bookings set customer_phone = '91' || customer_phone where length(customer_phone) = 10;
+delete from customers where length(phone) = 10;

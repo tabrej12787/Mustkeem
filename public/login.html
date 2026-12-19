@@ -1,39 +1,58 @@
 <!DOCTYPE html>
 <html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Login - MUSTAKEEM</title>
-<style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0b0b;color:#f7f1e3;font-family:system-ui,sans-serif}
-.box{width:min(380px,92vw);background:#161616;border:1px solid #2a2a2a;border-radius:12px;padding:28px}
-h1{color:#c9a24a;font-size:1.2rem;text-align:center}
-label{display:block;margin-top:14px;color:#c9a24a;font-size:.9rem}
-input{width:100%;padding:11px;margin-top:6px;background:#0b0b0b;color:#f7f1e3;border:1px solid #333;border-radius:6px;font-size:1rem;box-sizing:border-box}
-button{width:100%;margin-top:20px;padding:12px;background:#c9a24a;color:#0b0b0b;border:0;border-radius:6px;font-weight:600;font-size:1rem;cursor:pointer}
-#err{color:#ff8a8a;margin-top:12px;text-align:center}
-a{color:#c9a24a}
-</style></head><body>
-<div class="box">
-  <h1>MUSTAKEEM - Login</h1>
-  <form id="f">
-    <label>Email<input id="email" type="email" required></label>
-    <label>Password<input id="pw" type="password" required></label>
-    <button type="submit">Login</button>
-  </form>
-  <div id="err"></div>
-  <p style="text-align:center;margin-top:16px"><a href="index.html">Website par wapas</a></p>
-</div>
+<title>Login</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c0e'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23c9a45e'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/base.css"><link rel="stylesheet" href="assets/auth.css">
+</head><body class="auth">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-ok" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol></svg>
+<section class="aside">
+  <div class="logo"><b id="bm">MUSTAKEEM</b><small id="bs">Hair Cutting, Massage &amp; Beauty Parlour</small></div>
+  <div>
+    <h1>Salon ka poora kaam, <em>ek jagah.</em></h1>
+    <p>Bookings, billing, staff aur reports, sab kuch ek secure dashboard se.</p>
+    <ul>
+      <li><svg class="ico"><use href="#i-ok"/></svg>Bookings aur billing</li>
+      <li><svg class="ico"><use href="#i-ok"/></svg>Staff, services aur prices</li>
+      <li><svg class="ico"><use href="#i-ok"/></svg>WhatsApp se customers ko updates</li>
+    </ul>
+  </div>
+  <a class="back" href="index.html">&larr; Website par wapas</a>
+</section>
+<section class="panel-r">
+  <div class="box">
+    <div class="mlogo"><b id="bm2">MUSTAKEEM</b></div>
+    <h2>Welcome back</h2>
+    <p class="sub">Apne account se login karein.</p>
+    <form id="f" novalidate>
+      <label class="field"><span>Email</span><input id="email" type="email" autocomplete="username" placeholder="aap@example.com" required></label>
+      <label class="field"><span>Password</span><div class="pw"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" required><button type="button" id="eye" aria-label="Password dikhayein">Dikhayein</button></div></label>
+      <button class="btn primary lg block" type="submit" id="go">Login</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    <p class="note">Password bhool gaye? Owner se reset karwayein. Pehli baar setup kar rahe hain? <a href="setup.html">Setup page</a></p>
+  </div>
+</section>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const C = window.SALON_CONFIG;
 const sb = supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+const $ = id => document.getElementById(id);
+const first = String(C.name || 'SALON').trim().split(/\s+/)[0]; $('bm').textContent = first; $('bm2').textContent = first;
+$('bs').textContent = String(C.name || '').trim().split(/\s+/).slice(1).join(' ');
 sb.auth.getSession().then(({ data }) => { if (data.session) location.href = 'admin/dashboard.html'; });
-document.getElementById('f').addEventListener('submit', async e => {
-  e.preventDefault();
-  const { error } = await sb.auth.signInWithPassword({
-    email: document.getElementById('email').value,
-    password: document.getElementById('pw').value
-  });
-  if (error) { document.getElementById('err').textContent = 'Login fail: ' + error.message; return; }
+$('eye').onclick = () => { const h = $('pw').type === 'password'; $('pw').type = h ? 'text' : 'password'; $('eye').textContent = h ? 'Chhupayein' : 'Dikhayein'; };
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); $('err').textContent = '';
+  const email = $('email').value.trim(), pw = $('pw').value;
+  if (!email || !pw) { $('err').textContent = 'Email aur password dono likhein'; return; }
+  $('go').disabled = true; $('go').textContent = 'Login ho raha hai...';
+  const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+  if (error) {
+    $('go').disabled = false; $('go').textContent = 'Login';
+    $('err').textContent = /invalid login/i.test(error.message) ? 'Email ya password galat hai' : 'Login nahi ho paya: ' + error.message;
+    return;
+  }
   location.href = 'admin/dashboard.html';
 });
 </script></body></html>

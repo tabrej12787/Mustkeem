@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+VERCEL-ENV.txt
+wa-bot/bot.env.txt
+wa-bot/auth
+public
+api
+supabase
+.git
