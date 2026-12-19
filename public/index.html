@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUSTAKEEM HAIR CUTTING, MASSAGE & BEAUTY PARLOUR</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--black:#0b0b0b;--gold:#c9a24a;--cream:#f7f1e3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--black);color:var(--cream)}
+header{text-align:center;padding:50px 20px;border-bottom:1px solid var(--gold)}
+header h1{color:var(--gold);font-size:clamp(1.4rem,4vw,2.4rem);letter-spacing:1px}
+.btns{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:6px;background:var(--gold);color:var(--black);text-decoration:none;font-weight:600;border:none;cursor:pointer;font-size:1rem}
+.btn.outline{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+section{max-width:1100px;margin:auto;padding:40px 20px}
+h2{color:var(--gold);margin-bottom:20px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:#161616;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden}
+.card img{width:100%;height:200px;object-fit:cover;background:#222}
+.card .body{padding:16px}
+.card .price{color:var(--gold);font-weight:600;margin:6px 0 12px}
+form{max-width:520px;margin:auto;background:#161616;padding:24px;border-radius:12px;border:1px solid #2a2a2a}
+label{display:block;margin-top:12px;font-size:.9rem;color:var(--gold)}
+input,select{width:100%;padding:11px;margin-top:6px;background:#0b0b0b;color:var(--cream);border:1px solid #333;border-radius:6px;font-size:1rem}
+#msg{margin-top:12px;text-align:center}
+.ok{color:#8fd694}.err{color:#ff8a8a}
+footer{text-align:center;padding:30px;border-top:1px solid var(--gold);color:#bbb;line-height:1.8}
+footer a{color:var(--gold)}
+.empty{text-align:center;color:#888}
+.card .ph{height:200px;display:flex;align-items:center;justify-content:center;background:#222;color:#555;font-size:2.4rem}
+.offer{border-color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <img id="logo" alt="" hidden style="height:80px;border-radius:12px;margin-bottom:12px">
+  <h1 id="salonName">MUSTAKEEM HAIR CUTTING, MASSAGE & BEAUTY PARLOUR</h1>
+  <div class="btns">
+    <a class="btn" id="callBtn" href="#">📞 Call</a>
+    <a class="btn outline" id="waBtn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <a class="btn outline" id="mapBtn" href="#" target="_blank" rel="noopener" hidden>📍 Location</a>
+    <a class="btn outline" href="#booking">Appointment</a>
+    <a class="btn outline" href="login.html">Staff / Admin Login</a>
+  </div>
+</header>
+
+<section>
+  <h2>Services & Prices</h2>
+  <div id="services" class="grid"><p class="empty">Loading...</p></div>
+</section>
+
+<section id="ownerSec" hidden>
+  <h2>Owner</h2>
+  <div class="grid" style="max-width:320px;margin:auto"><div class="card"><div id="ownerPic"></div><div class="body"><strong id="ownerName"></strong></div></div></div>
+</section>
+
+<section id="offersSec" hidden>
+  <h2>Offers</h2>
+  <div id="offers" class="grid"></div>
+</section>
+
+<section>
+  <h2>Hamari Team</h2>
+  <div id="staff" class="grid"><p class="empty">Loading...</p></div>
+</section>
+
+<section id="booking">
+  <h2>Online Appointment</h2>
+  <form id="bookForm">
+    <label>Naam<input id="name" required></label>
+    <label>Mobile (10 digit)<input id="phone" type="tel" pattern="[0-9]{10}" required></label>
+    <label>Service
+      <select id="service" required></select>
+    </label>
+    <label>Date & Time<input id="time" type="datetime-local" required></label>
+    <button class="btn" type="submit" style="width:100%;margin-top:18px">Booking Request Bhejein</button>
+    <div id="msg"></div>
+  </form>
+</section>
+
+<footer>
+  <div id="addr"></div>
+  <div id="hours"></div>
+  <div id="qrBox" hidden style="margin:14px 0"><div>UPI se payment</div><img id="qrImg" alt="UPI QR" style="width:170px;background:#fff;border-radius:8px;margin-top:8px"><div id="upiId"></div></div>
+  <a id="footWa" href="#" target="_blank" rel="noopener">WhatsApp par baat karein</a>
+</footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const C = window.SALON_CONFIG;
+const configured = !C.supabaseUrl.includes('YOUR-');
+const sb = configured ? supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? esc(u) : '';
+const pic = (u, icon) => safeUrl(u) ? `<img src="${safeUrl(u)}" alt="" loading="lazy">` : `<div class="ph">${icon}</div>`;
+
+const $ = id => document.getElementById(id);
+// Dashboard > Settings ki value pehle, warna config.js ki
+function applySettings(s) {
+  const S = { name: C.name, phone: C.phone, whatsapp: C.whatsapp, address: C.address, owner_name: C.owner?.name, owner_photo: C.owner?.photo };
+  if (s) { if (s.salon_name) S.name = s.salon_name; for (const k of ['phone', 'whatsapp', 'address', 'owner_name', 'owner_photo']) if (s[k]) S[k] = s[k]; }
+  $('salonName').textContent = S.name; document.title = S.name;
+  $('callBtn').href = 'tel:' + S.phone;
+  $('waBtn').href = 'https://wa.me/' + S.whatsapp; $('footWa').href = 'https://wa.me/' + S.whatsapp;
+  $('addr').textContent = S.address || '';
+  if (s) {
+    if (safeUrl(s.logo_url)) { $('logo').src = s.logo_url; $('logo').hidden = false; }
+    if (safeUrl(s.map_url)) { $('mapBtn').href = s.map_url; $('mapBtn').hidden = false; }
+    $('hours').textContent = s.open_hours ? 'Timing: ' + s.open_hours : '';
+    if (S.owner_name) { $('ownerSec').hidden = false; $('ownerName').textContent = S.owner_name; $('ownerPic').innerHTML = pic(S.owner_photo, '👤'); }
+    if (safeUrl(s.upi_qr_url)) { $('qrBox').hidden = false; $('qrImg').src = s.upi_qr_url; $('upiId').textContent = s.upi_id ? 'UPI: ' + s.upi_id : ''; }
+  }
+}
+applySettings(null);
+
+async function load() {
+  if (!sb) {
+    document.getElementById('services').innerHTML = '<p class="empty">config.js mein Supabase URL/key daalein.</p>';
+    document.getElementById('staff').innerHTML = '';
+    return;
+  }
+  const [{ data: services }, { data: staff }, { data: offers }, { data: cfg }] = await Promise.all([
+    sb.from('services').select('id,name,price,category,photo_url').eq('active', true).order('category'),
+    sb.from('staff_public').select('name,designation,experience_years,photo_url'),
+    sb.from('offers').select('title,description').eq('active', true).order('created_at', { ascending: false }),
+    sb.from('settings_public').select('*').maybeSingle()
+  ]);
+  if (cfg) applySettings(cfg);
+  if ((offers || []).length) {
+    document.getElementById('offersSec').hidden = false;
+    document.getElementById('offers').innerHTML = offers.map(o => `<div class="card offer"><div class="body"><strong>${esc(o.title)}</strong><div>${esc(o.description)}</div></div></div>`).join('');
+  }
+  const sel = document.getElementById('service');
+  sel.innerHTML = (services || []).map(s => `<option value="${s.id}">${esc(s.name)} — ₹${Number(s.price)}</option>`).join('');
+  document.getElementById('services').innerHTML = (services || []).length ? services.map(s => `
+    <div class="card">${pic(s.photo_url, '✂️')}
+      <div class="body"><strong>${esc(s.name)}</strong><div class="price">₹${Number(s.price)}</div>
+      <a class="btn" href="#booking" onclick="document.getElementById('service').value='${s.id}'">Book karein</a></div></div>`).join('')
+    : '<p class="empty">Abhi services add nahi hui hain.</p>';
+  document.getElementById('staff').innerHTML = (staff || []).length ? staff.map(p => `
+    <div class="card">${pic(p.photo_url, '👤')}
+      <div class="body"><strong>${esc(p.name)}</strong><div>${esc(p.designation)}</div><div class="price">${Number(p.experience_years || 0)} saal experience</div></div></div>`).join('')
+    : '<p class="empty">Staff profile abhi add nahi hui hain.</p>';
+}
+
+document.getElementById('bookForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = document.getElementById('msg');
+  const tv = document.getElementById('time').value;
+  if (!tv || !document.getElementById('service').value) { msg.className = 'err'; msg.textContent = 'Service aur date/time chuniye'; return; }
+  const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+  msg.className = ''; msg.textContent = 'Bhej rahe hain...';
+  let r;
+  try {
+    r = await fetch('/api/booking', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        service_id: document.getElementById('service').value,
+        starts_at: new Date(tv).toISOString()
+      })
+    });
+  } catch (_) { btn.disabled = false; msg.className = 'err'; msg.textContent = 'Internet check karein aur dobara try karein'; return; }
+  const data = await r.json().catch(() => ({}));
+  btn.disabled = false;
+  if (!r.ok) { msg.className = 'err'; msg.textContent = data.error || 'Booking fail hui'; return; }
+  msg.className = 'ok';
+  msg.textContent = 'Booking request save ho gayi hai. Salon se confirmation ka intezaar karein.';
+  e.target.reset();
+});
+
+load();
+</script>
+</body>
+</html>

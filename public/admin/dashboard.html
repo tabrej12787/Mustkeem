@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard - MUSTAKEEM</title>
+<style>
+:root{--b:#0b0b0b;--g:#c9a24a;--c:#f7f1e3;--card:#161616;--line:#2a2a2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--b);color:var(--c);font-family:system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 20px;border-bottom:1px solid var(--g)}
+header h1{margin:0;color:var(--g);font-size:1.1rem}
+main{padding:20px;max-width:1200px;margin:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab,.btn{background:transparent;color:var(--g);border:1px solid var(--g);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:.95rem}
+.tab.on,.btn.solid{background:var(--g);color:var(--b)}
+.btn.red{color:#ff8a8a;border-color:#ff8a8a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stat b{display:block;font-size:1.4rem;color:var(--g);margin-top:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px;overflow-x:auto}
+h2{color:var(--g);font-size:1.05rem;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--g)}
+input,select{padding:9px;background:var(--b);color:var(--c);border:1px solid #333;border-radius:6px;font-size:.95rem;margin:4px 4px 4px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.muted{color:#999;font-size:.85rem}
+#gate{padding:40px;text-align:center}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 14px;margin-bottom:6px}
+.fl{display:block;margin:8px 0;color:var(--g);font-size:.88rem}
+.fl input:not([type=file]){display:block;width:100%;margin:4px 0}
+.pf{display:flex;flex-direction:column;gap:2px}.pf input{width:100%;max-width:520px}
+input[type=file]{color:var(--c);font-size:.85rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:50}
+.mbox{background:var(--card);border:1px solid var(--g);border-radius:12px;padding:22px;text-align:center}
+</style></head><body>
+<header>
+  <h1 id="title">MUSTAKEEM Dashboard</h1>
+  <div class="row"><span id="who" class="muted"></span><button class="btn" id="logout">Logout</button></div>
+</header>
+<main>
+  <div id="gate">Loading...</div>
+  <div id="app" hidden>
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+  </div>
+</main>
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const C = window.SALON_CONFIG;
+const sb = supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const waNum = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; };
+const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const fmt = d => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+let me = null, role = null, staffRow = null;
+
+document.getElementById('logout').onclick = async () => { await sb.auth.signOut(); location.href = '../login.html'; };
+
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.href = '../login.html'; return; }
+  me = session.user;
+  const { data: prof } = await sb.from('profiles').select('role,full_name').eq('id', me.id).maybeSingle();
+  if (!prof) { gate('Aapka account role set nahi hai. Owner se contact karein.'); return; }
+  role = prof.role;
+  document.getElementById('who').textContent = `${prof.full_name} (${role})`;
+  if (role === 'staff') {
+    const { data } = await sb.from('staff').select('*').eq('user_id', me.id).maybeSingle();
+    staffRow = data;
+    if (!staffRow) { gate('Staff profile link nahi hai. Owner dashboard se aapka account link karein.'); return; }
+    tabs([['mine', 'Meri Bookings & Kamai']]);
+  } else {
+    tabs([['dash', 'Dashboard'], ['bookings', 'Bookings & Billing'], ['customers', 'Customers'], ['staff', 'Staff'], ['services', 'Services & Offers'], ['expenses', 'Expenses'], ['reports', 'Reports'], ['settings', 'Settings']]);
+  }
+  document.getElementById('gate').hidden = true;
+  document.getElementById('app').hidden = false;
+}
+function gate(t) { document.getElementById('gate').textContent = t; }
+
+function tabs(list) {
+  const el = document.getElementById('tabs');
+  el.innerHTML = list.map(([k, l]) => `<button class="tab" data-k="${k}">${l}</button>`).join('');
+  el.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+    el.querySelectorAll('.tab').forEach(x => x.classList.remove('on')); b.classList.add('on'); show(b.dataset.k);
+  });
+  el.querySelector('.tab').click();
+}
+const V = () => document.getElementById('view');
+
+async function show(k) {
+  const map = { dash: dashboard, bookings, customers, staff: staffView, services: servicesView, expenses, reports, settings: settingsView, mine: mine };
+  V().innerHTML = '<p class="muted">Loading...</p>';
+  try { await map[k](); } catch (e) { V().innerHTML = `<p style="color:#ff8a8a">Error: ${esc(e.message)}</p>`; }
+}
+
+// ---------- Owner / Admin ----------
+const startOfDay = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+
+async function dashboard() {
+  const now = new Date();
+  const monthStartLocal = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthStart = monthStartLocal.toISOString();
+  const monthStartDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+  const dayStart = startOfDay(now).toISOString();
+  const [{ count: custCount }, { count: bookCount }, { data: paidBk }, { data: exp }] = await Promise.all([
+    sb.from('customers').select('*', { count: 'exact', head: true }),
+    sb.from('bookings').select('*', { count: 'exact', head: true }),
+    sb.from('bookings').select('paid_amount,starts_at').eq('status', 'done').gte('starts_at', monthStart),
+    sb.from('expenses').select('amount,spent_on').gte('spent_on', monthStartDate),
+  ]);
+  const todaySales = (paidBk || []).filter(b => b.starts_at >= dayStart).reduce((s, b) => s + Number(b.paid_amount), 0);
+  const monthSales = (paidBk || []).reduce((s, b) => s + Number(b.paid_amount), 0);
+  const monthExp = (exp || []).reduce((s, x) => s + Number(x.amount), 0);
+  V().innerHTML = `<div class="stats">
+    <div class="stat">Total Customers<b>${custCount ?? 0}</b></div>
+    <div class="stat">Total Bookings<b>${bookCount ?? 0}</b></div>
+    <div class="stat">Aaj ki Sale<b>${rs(todaySales)}</b></div>
+    <div class="stat">Mahine ki Sale<b>${rs(monthSales)}</b></div>
+    <div class="stat">Mahine ke Expenses<b>${rs(monthExp)}</b></div>
+    <div class="stat">Mahine ka Profit<b>${rs(monthSales - monthExp)}</b></div>
+  </div>
+  <p class="muted">Sale = status "done" wali bookings ka paid amount. Profit = Sale − Expenses.</p>`;
+}
+
+async function bookings() {
+  const [{ data: rows }, { data: staff }, { data: svcs }] = await Promise.all([
+    sb.from('bookings').select('id,customer_name,customer_phone,starts_at,status,source,amount,paid_amount,payment_method,staff_id,services(name)').order('starts_at', { ascending: false }).limit(200),
+    sb.from('staff').select('id,name').eq('active', true),
+    sb.from('services').select('id,name,price').eq('active', true),
+  ]);
+  const staffOpts = id => (staff || []).map(s => `<option value="${s.id}" ${s.id === id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  V().innerHTML = `<div class="panel"><h2>Naayi booking manually</h2>
+    <div class="row">
+      <input id="wn" placeholder="Naam"><input id="wp" placeholder="Mobile 10 digit">
+      <select id="ws">${(svcs || []).map(s => `<option value="${s.id}">${esc(s.name)} ₹${Number(s.price)}</option>`).join('')}</select>
+      <input id="wt" type="datetime-local"><button class="btn solid" id="wsave">Save</button>
+    </div><div id="wmsg" class="muted"></div></div>
+  <div class="panel"><h2>Bookings (naye pehle) <button class="btn" id="qrbtn" style="float:right">UPI QR dikhayein</button></h2><table>
+    <tr><th>Date</th><th>Customer</th><th>Service</th><th>Staff</th><th>Status</th><th>Billing</th><th>Action</th></tr>
+    ${(rows || []).map(b => `<tr>
+      <td>${fmt(b.starts_at)}<div class="muted">${b.source}</div></td>
+      <td>${esc(b.customer_name)}<div class="muted">${esc(b.customer_phone)}</div></td>
+      <td>${esc(b.services?.name)}<div class="muted">${rs(b.amount)}</div></td>
+      <td><select data-staff="${b.id}"><option value="">--</option>${staffOpts(b.staff_id)}</select></td>
+      <td>${esc(b.status)}</td>
+      <td>Paid ${rs(b.paid_amount)} ${esc(b.payment_method || '')}
+        <div class="row"><input data-paid="${b.id}" type="number" placeholder="${b.amount || 'Amount'}" value="${b.paid_amount || ''}" style="width:90px">
+        <select data-pm="${b.id}"><option value="">--</option><option value="cash" ${b.payment_method === 'cash' ? 'selected' : ''}>Cash</option><option value="upi" ${b.payment_method === 'upi' ? 'selected' : ''}>UPI</option></select></div></td>
+      <td><div class="row">
+        <button class="btn" data-act="confirmed" data-id="${b.id}">Confirm</button>
+        <button class="btn solid" data-act="done" data-id="${b.id}" data-amount="${b.amount || 0}">Done + Bill</button>
+        <button class="btn red" data-act="cancelled" data-id="${b.id}">Cancel</button>
+        <button class="btn red" data-del="${b.id}">Delete</button></div></td>
+    </tr>`).join('')}
+  </table></div>`;
+
+  document.getElementById('qrbtn').onclick = showQr;
+  document.getElementById('wsave').onclick = async () => {
+    const phone = document.getElementById('wp').value.replace(/\D/g, '').slice(-10);
+    const name = document.getElementById('wn').value.trim();
+    const t = document.getElementById('wt').value;
+    if (phone.length !== 10 || !name || !t) { document.getElementById('wmsg').textContent = 'Naam, 10 digit number aur time bharein'; return; }
+    const svc = (svcs || []).find(s => s.id === document.getElementById('ws').value);
+    if (!/^[6-9]/.test(phone)) { document.getElementById('wmsg').textContent = 'Mobile number 6-9 se shuru hona chahiye'; return; }
+    const full = '91' + phone;
+    const { error: ce } = await sb.from('customers').upsert({ phone: full, name }, { onConflict: 'phone' });
+    if (ce) { document.getElementById('wmsg').textContent = ce.message; return; }
+    const { error } = await sb.from('bookings').insert({ customer_phone: full, customer_name: name, service_id: svc.id, starts_at: new Date(t).toISOString(), status: 'confirmed', source: 'walkin', amount: svc.price });
+    if (error) { document.getElementById('wmsg').textContent = error.message; return; }
+    bookings();
+  };
+  V().querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.id;
+    const patch = { status: b.dataset.act };
+    if (b.dataset.act === 'done') {
+      const raw = V().querySelector(`[data-paid="${id}"]`).value;
+      const pm = V().querySelector(`[data-pm="${id}"]`).value;
+      if (!pm) { alert('Cash ya UPI chuniye'); return; }
+      patch.paid_amount = raw === '' ? Number(b.dataset.amount || 0) : Number(raw);
+      patch.payment_method = pm;
+    }
+    const { error } = await sb.from('bookings').update(patch).eq('id', id);
+    if (error) alert(error.message); else bookings();
+  });
+  V().querySelectorAll('[data-staff]').forEach(sel => sel.onchange = async () => {
+    if (!sel.value) return;
+    const r = await fetch('/api/assign', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await token()) },
+      body: JSON.stringify({ booking_id: sel.dataset.staff, staff_id: sel.value }) });
+    const d = await r.json(); alert(r.ok ? 'Staff ko assign ho gaya' + (d.staff_notified ? ' aur WhatsApp bhej diya' : ' (staff ka phone nahi hai)') : d.error);
+  });
+  V().querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Ye booking delete karni hai?')) return;
+    const { error } = await sb.from('bookings').delete().eq('id', b.dataset.del);
+    if (error) alert(error.message); else bookings();
+  });
+}
+async function token() { return (await sb.auth.getSession()).data.session.access_token; }
+
+async function customers() {
+  const { data: rows } = await sb.from('customers').select('phone,name,bookings(amount,paid_amount,status)').order('name');
+  V().innerHTML = `<div class="panel"><h2>Customers (mobile number ke hisaab se)</h2><table>
+    <tr><th>Naam</th><th>Mobile</th><th>Bookings</th><th>Kharcha (paid)</th><th>WhatsApp</th></tr>
+    ${(rows || []).map(c => {
+      const bk = c.bookings || [];
+      const spent = bk.filter(x => x.status === 'done').reduce((s, x) => s + Number(x.paid_amount), 0);
+      return `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${bk.length}</td><td>${rs(spent)}</td>
+        <td><a href="https://wa.me/${waNum(c.phone)}" target="_blank" rel="noopener" style="color:var(--g)">Message</a></td></tr>`;
+    }).join('')}
+  </table></div>`;
+}
+
+// ---------- helpers: photo upload, API, phone ----------
+const normPh = p => {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  if (d.length === 10 && /^[6-9]/.test(d)) return '91' + d;
+  if (d.length === 12 && d.startsWith('91') && /^[6-9]/.test(d[2])) return d;
+  return null;
+};
+const isHttps = u => /^https?:\/\//i.test(u || '');
+const thumb = (u, r = '50%') => isHttps(u) ? `<img src="${esc(u)}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:${r};background:#222">` : '<span class="muted">-</span>';
+async function api(path, body) {
+  const r = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await token()) }, body: JSON.stringify(body || {}) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Server error');
+  return d;
+}
+async function uploadImage(file, folder) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Sirf PNG, JPG ya WEBP photo chuniye');
+  if (file.size > 3 * 1024 * 1024) throw new Error('Photo 3MB se choti honi chahiye');
+  const ext = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await sb.storage.from('salon-photos').upload(path, file, { contentType: file.type });
+  if (error) throw new Error('Photo upload nahi hui: ' + error.message);
+  return sb.storage.from('salon-photos').getPublicUrl(path).data.publicUrl;
+}
+const photoField = (id, cur = '') => `<span class="pf"><input id="${id}_url" placeholder="Photo link (https) ya neeche se file chunein" value="${esc(cur)}"><input id="${id}_file" type="file" accept="image/png,image/jpeg,image/webp"></span>`;
+async function getPhoto(id, folder) {
+  const f = document.getElementById(id + '_file').files[0];
+  if (f) return await uploadImage(f, folder);
+  const u = document.getElementById(id + '_url').value.trim();
+  if (u && !isHttps(u)) throw new Error('Photo link https:// se shuru hona chahiye');
+  return u || null;
+}
+const $ = id => document.getElementById(id);
+
+// ---------- Staff ----------
+let editStaff = null;
+async function staffView() {
+  const { data: rows } = await sb.from('staff').select('*').order('name');
+  const e = editStaff;
+  V().innerHTML = `<div class="panel"><h2>${e ? 'Staff edit: ' + esc(e.name) : 'Naya staff add karein'}</h2>
+    <div class="row"><input id="sn" placeholder="Naam" value="${esc(e?.name)}"><input id="sp" placeholder="Phone (10 digit)" value="${esc(e?.phone)}"><input id="sd" placeholder="Designation (jaise Barber)" value="${esc(e?.designation)}">
+    <input id="se" type="number" min="0" placeholder="Experience (saal)" value="${e ? Number(e.experience_years || 0) : ''}"><input id="sc" type="number" min="0" max="100" placeholder="Commission %" value="${e ? Number(e.commission_pct || 0) : ''}"></div>
+    <div class="row">${photoField('sph', e?.photo_url || '')}</div>
+    ${e?.user_id ? '<div class="muted">Is staff ka login bana hua hai. Password badalne ke liye neeche list mein "Password" dabayein.</div>' : `<div class="row"><span class="muted">Staff ka login (optional):</span><input id="sem" type="email" placeholder="Login email"><input id="spw" placeholder="Password (kam se kam 8)"></div>`}
+    <div class="row"><button class="btn solid" id="ssave">${e ? 'Update' : 'Save'}</button>${e ? '<button class="btn" id="scancel">Edit cancel</button>' : ''}</div><div id="smsg" class="muted"></div></div>
+  <div class="panel"><table><tr><th></th><th>Naam</th><th>Phone</th><th>Designation</th><th>Exp</th><th>Commission</th><th>Login</th><th>Active</th><th></th></tr>
+  ${(rows || []).map(s => `<tr><td>${thumb(s.photo_url)}</td><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.designation)}</td><td>${Number(s.experience_years || 0)}</td><td>${Number(s.commission_pct || 0)}%</td>
+    <td>${s.user_id ? '<button class="btn" data-spw="' + s.id + '">Password</button>' : '<button class="btn" data-slogin="' + s.id + '">Login banayein</button>'}</td>
+    <td><button class="btn" data-tog="${s.id}" data-v="${!s.active}">${s.active ? 'Haan' : 'Nahi'}</button></td>
+    <td><div class="row"><button class="btn" data-sedit="${s.id}">Edit</button><button class="btn red" data-sdel="${s.id}">Delete</button></div></td></tr>`).join('')}</table></div>`;
+  const msg = t => { $('smsg').textContent = t; };
+  if ($('scancel')) $('scancel').onclick = () => { editStaff = null; staffView(); };
+  $('ssave').onclick = async () => {
+    try {
+      const name = $('sn').value.trim();
+      if (!name) return msg('Naam zaroori hai');
+      const rawPh = $('sp').value.trim();
+      const phone = rawPh ? normPh(rawPh) : null;
+      if (rawPh && !phone) return msg('Phone 10 digit ka sahi number hona chahiye');
+      const email = $('sem') ? $('sem').value.trim() : '', pw = $('spw') ? $('spw').value : '';
+      if ((email || pw) && (!email || pw.length < 8)) return msg('Login ke liye email aur 8+ akshar ka password dono chahiye');
+      msg('Save ho raha hai...');
+      const row = { name, phone, designation: $('sd').value.trim() || null, experience_years: Number($('se').value || 0), commission_pct: Number($('sc').value || 0), photo_url: await getPhoto('sph', 'staff') };
+      let id;
+      if (editStaff) { const { error } = await sb.from('staff').update(row).eq('id', editStaff.id); if (error) throw error; id = editStaff.id; }
+      else { const { data, error } = await sb.from('staff').insert(row).select('id').single(); if (error) throw error; id = data.id; }
+      editStaff = null;
+      if (email) { try { await api('users', { action: 'create_login', staff_id: id, email, password: pw }); } catch (er) { alert('Staff save ho gaya, par login nahi bana: ' + er.message); } }
+      staffView();
+    } catch (er) { msg(er.message); }
+  };
+  V().querySelectorAll('[data-sedit]').forEach(b => b.onclick = () => { editStaff = rows.find(x => x.id === b.dataset.sedit); staffView(); window.scrollTo(0, 0); });
+  V().querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => { await sb.from('staff').update({ active: b.dataset.v === 'true' }).eq('id', b.dataset.tog); staffView(); });
+  V().querySelectorAll('[data-slogin]').forEach(b => b.onclick = async () => {
+    const email = prompt('Staff ka login email:'); if (!email) return;
+    const pw = prompt('Password (kam se kam 8 akshar):'); if (!pw) return;
+    try { await api('users', { action: 'create_login', staff_id: b.dataset.slogin, email: email.trim(), password: pw }); alert('Login ban gaya'); staffView(); } catch (er) { alert(er.message); }
+  });
+  V().querySelectorAll('[data-spw]').forEach(b => b.onclick = async () => {
+    const pw = prompt('Naya password (kam se kam 8 akshar):'); if (!pw) return;
+    try { await api('users', { action: 'reset_password', staff_id: b.dataset.spw, password: pw }); alert('Password badal gaya'); } catch (er) { alert(er.message); }
+  });
+  V().querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => {
+    if (!confirm('Staff aur uska login hamesha ke liye delete karein?')) return;
+    try { await api('users', { action: 'delete_staff', staff_id: b.dataset.sdel }); staffView(); } catch (er) { alert(er.message); }
+  });
+}
+
+// ---------- Services & Offers ----------
+let editSvc = null;
+const CATS = [['haircut', 'Haircut'], ['beard', 'Beard'], ['head_massage', 'Head Massage'], ['body_massage', 'Body Massage'], ['beauty', 'Beauty Parlour']];
+async function servicesView() {
+  const { data: rows } = await sb.from('services').select('*').order('category');
+  const { data: offers } = await sb.from('offers').select('*').order('created_at', { ascending: false });
+  const e = editSvc;
+  V().innerHTML = `<div class="panel"><h2>${e ? 'Service edit: ' + esc(e.name) : 'Nayi service'}</h2>
+    <div class="row"><select id="cat">${CATS.map(([k, l]) => `<option value="${k}" ${e?.category === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <input id="nm" placeholder="Naam" value="${esc(e?.name)}"><input id="pr" type="number" min="0" placeholder="Price ₹" value="${e ? Number(e.price) : ''}"></div>
+    <div class="row">${photoField('svp', e?.photo_url || '')}</div>
+    <div class="row"><button class="btn solid" id="sv">${e ? 'Update' : 'Add'}</button>${e ? '<button class="btn" id="svc">Edit cancel</button>' : ''}</div><div id="svm" class="muted"></div></div>
+  <div class="panel"><table><tr><th></th><th>Category</th><th>Naam</th><th>Price</th><th>Active</th><th></th></tr>
+  ${(rows || []).map(s => `<tr><td>${thumb(s.photo_url, '6px')}</td><td>${esc(s.category)}</td><td>${esc(s.name)}</td>
+    <td><input type="number" min="0" value="${Number(s.price)}" data-price="${s.id}" style="width:100px"></td>
+    <td><button class="btn" data-stog="${s.id}" data-v="${!s.active}">${s.active ? 'Haan' : 'Nahi'}</button></td>
+    <td><div class="row"><button class="btn" data-sted="${s.id}">Edit</button><button class="btn red" data-sd="${s.id}">Delete</button></div></td></tr>`).join('')}</table>
+  <div class="muted">Price badalne ke liye number badal kar bahar click karein, apne aap save ho jaata hai.</div></div>
+  <div class="panel"><h2>Offers</h2><div class="row"><input id="ot" placeholder="Offer title"><input id="od" placeholder="Detail"><button class="btn solid" id="oa">Add</button></div>
+  <table>${(offers || []).map(o => `<tr><td>${esc(o.title)}</td><td>${esc(o.description)}</td><td><button class="btn" data-otog="${o.id}" data-v="${!o.active}">${o.active ? 'Chalu' : 'Band'}</button></td><td><button class="btn red" data-od="${o.id}">Delete</button></td></tr>`).join('')}</table></div>`;
+  const msg = t => { $('svm').textContent = t; };
+  if ($('svc')) $('svc').onclick = () => { editSvc = null; servicesView(); };
+  $('sv').onclick = async () => {
+    try {
+      const name = $('nm').value.trim(), price = Number($('pr').value);
+      if (!name || !(price >= 0) || $('pr').value === '') return msg('Naam aur price bharein');
+      msg('Save ho raha hai...');
+      const row = { category: $('cat').value, name, price, photo_url: await getPhoto('svp', 'services') };
+      const { error } = editSvc ? await sb.from('services').update(row).eq('id', editSvc.id) : await sb.from('services').insert(row);
+      if (error) throw error;
+      editSvc = null; servicesView();
+    } catch (er) { msg(er.message); }
+  };
+  V().querySelectorAll('[data-sted]').forEach(b => b.onclick = () => { editSvc = rows.find(x => x.id === b.dataset.sted); servicesView(); window.scrollTo(0, 0); });
+  V().querySelectorAll('[data-price]').forEach(i => i.onchange = async () => {
+    const { error } = await sb.from('services').update({ price: Number(i.value) }).eq('id', i.dataset.price);
+    if (error) alert(error.message);
+  });
+  V().querySelectorAll('[data-stog]').forEach(b => b.onclick = async () => { await sb.from('services').update({ active: b.dataset.v === 'true' }).eq('id', b.dataset.stog); servicesView(); });
+  V().querySelectorAll('[data-sd]').forEach(b => b.onclick = async () => { if (confirm('Service delete karein?')) { await sb.from('services').delete().eq('id', b.dataset.sd); servicesView(); } });
+  $('oa').onclick = async () => { if (!$('ot').value.trim()) return; await sb.from('offers').insert({ title: $('ot').value.trim(), description: $('od').value.trim() }); servicesView(); };
+  V().querySelectorAll('[data-otog]').forEach(b => b.onclick = async () => { await sb.from('offers').update({ active: b.dataset.v === 'true' }).eq('id', b.dataset.otog); servicesView(); });
+  V().querySelectorAll('[data-od]').forEach(b => b.onclick = async () => { await sb.from('offers').delete().eq('id', b.dataset.od); servicesView(); });
+}
+
+async function expenses() {
+  const { data: rows } = await sb.from('expenses').select('*').order('spent_on', { ascending: false }).limit(200);
+  V().innerHTML = `<div class="panel"><h2>Naya expense</h2><div class="row"><input id="et" placeholder="Kis cheez ka"><input id="ea" type="number" placeholder="Amount ₹"><input id="ed" type="date" value="${new Date().toISOString().slice(0,10)}"><button class="btn solid" id="ex">Save</button></div></div>
+  <div class="panel"><table><tr><th>Date</th><th>Cheez</th><th>Amount</th><th></th></tr>
+  ${(rows || []).map(x => `<tr><td>${x.spent_on}</td><td>${esc(x.title)}</td><td>${rs(x.amount)}</td><td><button class="btn red" data-ed="${x.id}">Delete</button></td></tr>`).join('')}</table></div>`;
+  document.getElementById('ex').onclick = async () => {
+    await sb.from('expenses').insert({ title: document.getElementById('et').value, amount: Number(document.getElementById('ea').value), spent_on: document.getElementById('ed').value });
+    expenses();
+  };
+  V().querySelectorAll('[data-ed]').forEach(b => b.onclick = async () => { await sb.from('expenses').delete().eq('id', b.dataset.ed); expenses(); });
+}
+
+async function reports() {
+  const { data } = await sb.from('bookings').select('starts_at,paid_amount,payment_method,status').eq('status', 'done').order('starts_at', { ascending: false });
+  const groups = { daily: {}, weekly: {}, monthly: {} };
+  for (const b of data || []) {
+    const d = new Date(b.starts_at);
+    const day = d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const wk = (() => { const x = new Date(day + 'T00:00:00Z'); const dow = (x.getUTCDay() + 6) % 7; x.setUTCDate(x.getUTCDate() - dow); return x.toISOString().slice(0, 10); })();
+    const mo = day.slice(0, 7);
+    for (const [g, k] of [['daily', day], ['weekly', wk], ['monthly', mo]]) {
+      const cur = groups[g][k] || { total: 0, cash: 0, upi: 0 };
+      cur.total += Number(b.paid_amount); cur[b.payment_method === 'upi' ? 'upi' : 'cash'] += Number(b.paid_amount);
+      groups[g][k] = cur;
+    }
+  }
+  const table = (obj, label) => `<div class="panel"><h2>${label}</h2><table><tr><th>Period</th><th>Total</th><th>Cash</th><th>UPI</th></tr>
+    ${Object.keys(obj).sort().reverse().map(k => `<tr><td>${k}</td><td>${rs(obj[k].total)}</td><td>${rs(obj[k].cash)}</td><td>${rs(obj[k].upi)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Abhi data nahi</td></tr>'}</table></div>`;
+  V().innerHTML = table(groups.daily, 'Daily') + table(groups.weekly, 'Weekly (Monday se)') + table(groups.monthly, 'Monthly');
+}
+
+// ---------- Settings ----------
+async function settingsView() {
+  const { data: s } = await sb.from('settings').select('*').eq('id', 1).maybeSingle();
+  const v = s || {};
+  const def = { salon_name: C.name, phone: C.phone, whatsapp: C.whatsapp, address: C.address, owner_name: C.owner?.name, owner_photo: C.owner?.photo, admin_whatsapp: C.whatsapp };
+  const g = k => v[k] ?? def[k] ?? '';
+  const field = (k, label, ph = '') => `<label class="fl">${label}<input id="st_${k}" value="${esc(g(k))}" placeholder="${esc(ph)}"></label>`;
+  V().innerHTML = `
+  <div class="panel"><h2>Salon ki jaankari (website par dikhti hai)</h2>
+    <div class="fgrid">${field('salon_name', 'Salon ka naam')}${field('phone', 'Call number', '+91 73939 17402')}${field('whatsapp', 'Customers ke liye WhatsApp number', '91XXXXXXXXXX')}
+    ${field('address', 'Address')}${field('map_url', 'Location (Google Maps link)', 'https://maps.google.com/...')}${field('open_hours', 'Timing', '9 AM - 9 PM')}${field('owner_name', 'Owner ka naam')}</div>
+    <div class="fl">Owner ki photo${photoField('sow', g('owner_photo'))}</div>
+    <div class="fl">Logo${photoField('slg', g('logo_url'))}</div>
+    <button class="btn solid" id="save_info">Save</button> <span id="m_info" class="muted"></span></div>
+
+  <div class="panel"><h2>Payment QR (UPI)</h2>
+    <div class="fgrid">${field('upi_id', 'UPI ID', 'naam@bank')}</div>
+    <div class="fl">QR ki photo${photoField('sqr', g('upi_qr_url'))}</div>
+    ${isHttps(v.upi_qr_url) ? `<img src="${esc(v.upi_qr_url)}" alt="QR" style="width:160px;background:#fff;border-radius:8px;margin:8px 0">` : ''}
+    <button class="btn solid" id="save_qr">Save</button> <span id="m_qr" class="muted"></span>
+    <div class="muted">Ye QR website ke neeche aur Bookings mein "QR dikhayein" par dikhega.</div></div>
+
+  <div class="panel"><h2>WhatsApp number connect (QR ya code se)</h2>
+    <div id="wa_state" class="muted">Check ho raha hai...</div>
+    <div class="row" style="margin-top:8px"><button class="btn solid" id="wa_qr">QR se connect karein</button>
+      <input id="wa_phone" placeholder="Number (code se connect ke liye)" style="width:200px"><button class="btn" id="wa_code">Code se connect karein</button>
+      <button class="btn red" id="wa_out">Disconnect</button></div>
+    <div id="wa_box" style="margin:12px 0"></div>
+    <div class="muted"><b>QR se:</b> "QR se connect karein" dabayein, phir us phone mein jisme salon ka WhatsApp number hai: WhatsApp &gt; Linked devices &gt; Link a device, aur ye QR scan karein.<br>
+    <b>Code se:</b> number likhein, "Code se connect karein" dabayein, phir WhatsApp &gt; Linked devices &gt; Link a device &gt; "Link with phone number instead" mein ye code daalein.<br>
+    Connect hone ke baad bot us number par jawab dega, aur booking/assign ke messages bhi usi number se jayenge. Number badalna ho to Disconnect karke naya link karein.</div></div>
+
+  <div class="panel"><h2>Admin WhatsApp number (notifications yahan aayengi)</h2>
+    <div class="fgrid">${field('admin_whatsapp', 'Number', '91XXXXXXXXXX')}</div>
+    <button class="btn solid" id="save_adm">Save</button> <button class="btn" id="test_adm">Test message bhejein</button> <span id="m_adm" class="muted"></span>
+    <div class="muted">Naya booking, staff assign jaise messages is number par jaate hain. Jab chahein yahan se badal sakte hain, Vercel mein kuch nahi badalna. Messages hamesha salon ke WhatsApp Business number se jaate hain.</div></div>
+
+  <div class="panel"><h2>Apna password badlein</h2>
+    <div class="row"><input id="pw1" type="password" placeholder="Naya password (kam se kam 8)"><input id="pw2" type="password" placeholder="Dobara likhein"><button class="btn solid" id="save_pw">Badlein</button></div><div id="m_pw" class="muted"></div></div>
+  ${role === 'owner' ? `<div class="panel"><h2>Naya admin banayein</h2>
+    <div class="row"><input id="an" placeholder="Naam"><input id="ae" type="email" placeholder="Login email"><input id="ap" placeholder="Password (kam se kam 8)"><button class="btn solid" id="save_adm_new">Banayein</button></div><div id="m_an" class="muted"></div></div>` : ''}`;
+  const val = k => $('st_' + k).value.trim();
+  const say = (id, t, bad) => { $(id).textContent = t; $(id).style.color = bad ? '#ff8a8a' : '#8fd694'; };
+  const save = async (obj) => { const { error } = await sb.from('settings').upsert({ id: 1, ...obj, updated_at: new Date().toISOString() }, { onConflict: 'id' }); if (error) throw error; };
+
+  // ---- WhatsApp QR connect ----
+  let waQrMode = false;
+  const waBox = $('wa_box');
+  async function waPoll() {
+    if (!document.body.contains(waBox)) { clearInterval(waTimer); return; }
+    try {
+      const st = await api('wa', { action: 'status' });
+      const lbl = { open: '✅ Connected', qr: '📷 QR scan ka intezaar', connecting: '⏳ Connect ho raha hai...', reconnecting: '🔄 Dobara connect ho raha hai...', logged_out: '⚠️ Logout ho gaya, naya QR lein', starting: '⏳ Shuru ho raha hai...' }[st.state] || st.state;
+      $('wa_state').innerHTML = `Status: <b>${esc(lbl)}</b>${st.number ? ' &mdash; +' + esc(st.number) : ''}`;
+      if (st.state === 'open') { waQrMode = false; if (waBox.dataset.k === 'qr') waBox.innerHTML = ''; }
+      else if (waQrMode && st.hasQr) {
+        const q = await api('wa', { action: 'qr' });
+        if (q.qr && /^data:image\/png;base64,/.test(q.qr)) { waBox.dataset.k = 'qr'; waBox.innerHTML = `<img src="${q.qr}" alt="QR" style="width:260px;max-width:90%;background:#fff;border-radius:8px"><div class="muted">QR kuch seconds mein badalta hai, scan karte rahein.</div>`; }
+      }
+    } catch (e) { $('wa_state').textContent = e.message; if (/set nahi/.test(e.message)) clearInterval(waTimer); }
+  }
+  clearInterval(window.waTimerG); var waTimer = window.waTimerG = setInterval(waPoll, 3000); waPoll();
+  $('wa_qr').onclick = () => { waQrMode = true; waBox.dataset.k = ''; waBox.innerHTML = '<span class="muted">QR bana rahe hain...</span>'; waPoll(); };
+  $('wa_code').onclick = async () => {
+    const ph = normPh($('wa_phone').value);
+    if (!ph) { waBox.innerHTML = '<span style="color:#ff8a8a">Number 10 digit ka sahi likhein</span>'; return; }
+    waQrMode = false; waBox.dataset.k = 'code'; waBox.innerHTML = '<span class="muted">Code bana rahe hain...</span>';
+    try { const d = await api('wa', { action: 'pair', phone: ph }); waBox.innerHTML = `<div style="font-size:2rem;letter-spacing:4px;color:var(--g)">${esc(d.code)}</div><div class="muted">Ye code WhatsApp &gt; Linked devices &gt; Link with phone number mein daalein.</div>`; }
+    catch (e) { waBox.innerHTML = `<span style="color:#ff8a8a">${esc(e.message)}</span>`; }
+  };
+  $('wa_out').onclick = async () => {
+    if (!confirm('WhatsApp number disconnect karein? Bot aur notifications band ho jayenge jab tak naya link na karein.')) return;
+    try { await api('wa', { action: 'logout' }); waQrMode = false; waBox.innerHTML = '<span class="muted">Disconnect ho gaya.</span>'; waPoll(); } catch (e) { waBox.innerHTML = `<span style="color:#ff8a8a">${esc(e.message)}</span>`; }
+  };
+
+  $('save_info').onclick = async () => {
+    try {
+      if (!val('salon_name')) throw new Error('Salon ka naam zaroori hai');
+      const phone = val('phone') ? normPh(val('phone')) : null; if (val('phone') && !phone) throw new Error('Call number sahi nahi hai');
+      const wa = val('whatsapp') ? normPh(val('whatsapp')) : null; if (val('whatsapp') && !wa) throw new Error('WhatsApp number sahi nahi hai');
+      if (val('map_url') && !isHttps(val('map_url'))) throw new Error('Location link https:// se shuru hona chahiye');
+      say('m_info', 'Save ho raha hai...');
+      await save({ salon_name: val('salon_name'), phone: phone ? '+' + phone : null, whatsapp: wa, address: val('address') || null, map_url: val('map_url') || null, open_hours: val('open_hours') || null,
+        owner_name: val('owner_name') || null, owner_photo: await getPhoto('sow', 'settings'), logo_url: await getPhoto('slg', 'settings') });
+      say('m_info', 'Save ho gaya. Website par dikhne lagega.');
+    } catch (e) { say('m_info', e.message, true); }
+  };
+  $('save_qr').onclick = async () => {
+    try { say('m_qr', 'Save ho raha hai...'); await save({ upi_id: val('upi_id') || null, upi_qr_url: await getPhoto('sqr', 'settings') }); say('m_qr', 'Save ho gaya'); settingsView(); }
+    catch (e) { say('m_qr', e.message, true); }
+  };
+  $('save_adm').onclick = async () => {
+    try { const n = normPh(val('admin_whatsapp')); if (!n) throw new Error('Number 10 digit (ya 91 ke saath) sahi likhein'); await save({ admin_whatsapp: n }); $('st_admin_whatsapp').value = n; say('m_adm', 'Save ho gaya. Ab messages is number par jayenge.'); }
+    catch (e) { say('m_adm', e.message, true); }
+  };
+  $('test_adm').onclick = async () => {
+    try { say('m_adm', 'Bhej rahe hain...'); const d = await api('test-whatsapp'); say('m_adm', 'Message bhej diya: ' + d.to); }
+    catch (e) { say('m_adm', e.message, true); }
+  };
+  $('save_pw').onclick = async () => {
+    const a = $('pw1').value, b = $('pw2').value;
+    if (a.length < 8) return say('m_pw', 'Password kam se kam 8 akshar ka rakhein', true);
+    if (a !== b) return say('m_pw', 'Dono password same nahi hain', true);
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) return say('m_pw', error.message, true);
+    $('pw1').value = $('pw2').value = ''; say('m_pw', 'Password badal gaya');
+  };
+  if ($('save_adm_new')) $('save_adm_new').onclick = async () => {
+    try { await api('users', { action: 'create_admin', full_name: $('an').value, email: $('ae').value, password: $('ap').value }); say('m_an', 'Naya admin ban gaya'); $('an').value = $('ae').value = $('ap').value = ''; }
+    catch (e) { say('m_an', e.message, true); }
+  };
+}
+
+async function showQr() {
+  const { data: s } = await sb.from('settings').select('upi_id,upi_qr_url').eq('id', 1).maybeSingle();
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="mbox">${isHttps(s?.upi_qr_url) ? `<img src="${esc(s.upi_qr_url)}" alt="UPI QR" style="width:min(300px,80vw);background:#fff;border-radius:8px">` : '<p>Abhi QR add nahi hua. Settings mein QR ki photo daalein.</p>'}
+    ${s?.upi_id ? `<p>UPI: <b>${esc(s.upi_id)}</b></p>` : ''}<button class="btn solid" id="qclose">Band karein</button></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m || e.target.id === 'qclose') m.remove(); };
+}
+
+// ---------- Staff login (apni dashboard) ----------
+async function mine() {
+  const { data: rows } = await sb.from('bookings').select('starts_at,status,paid_amount,payment_method,customer_name,services(name,category)').eq('staff_id', staffRow.id).order('starts_at', { ascending: false });
+  const done = (rows || []).filter(r => r.status === 'done');
+  const cut = done.filter(r => r.services?.category === 'haircut').length;
+  const massage = done.filter(r => ['head_massage', 'body_massage'].includes(r.services?.category)).length;
+  const earn = done.reduce((s, r) => s + Number(r.paid_amount), 0);
+  const commission = earn * Number(staffRow.commission_pct) / 100;
+  V().innerHTML = `<div class="stats">
+    <div class="stat">Haircut count<b>${cut}</b></div>
+    <div class="stat">Massage count<b>${massage}</b></div>
+    <div class="stat">Total billing<b>${rs(earn)}</b></div>
+    <div class="stat">Commission (${staffRow.commission_pct}%)<b>${rs(commission)}</b></div>
+  </div>
+  <div class="panel"><h2>Meri bookings</h2><table><tr><th>Date</th><th>Customer</th><th>Service</th><th>Status</th><th>Paid</th></tr>
+  ${(rows || []).map(r => `<tr><td>${fmt(r.starts_at)}</td><td>${esc(r.customer_name)}</td><td>${esc(r.services?.name)}</td><td>${esc(r.status)}</td><td>${rs(r.paid_amount)}</td></tr>`).join('')}</table></div>`;
+}
+
+init();
+</script>
+</body></html>

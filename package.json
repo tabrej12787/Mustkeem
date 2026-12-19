@@ -1,0 +1,12 @@
+{
+  "name": "mustakeem-salon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "echo Static salon website ready"
+  }
+}

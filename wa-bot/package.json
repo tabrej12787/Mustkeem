@@ -1,0 +1,13 @@
+{
+  "name": "mustakeem-wa-bot",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.2.3",
+    "pino": "^9.6.0",
+    "qrcode": "^1.5.4"
+  }
+}

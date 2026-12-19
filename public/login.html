@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login - MUSTAKEEM</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0b0b;color:#f7f1e3;font-family:system-ui,sans-serif}
+.box{width:min(380px,92vw);background:#161616;border:1px solid #2a2a2a;border-radius:12px;padding:28px}
+h1{color:#c9a24a;font-size:1.2rem;text-align:center}
+label{display:block;margin-top:14px;color:#c9a24a;font-size:.9rem}
+input{width:100%;padding:11px;margin-top:6px;background:#0b0b0b;color:#f7f1e3;border:1px solid #333;border-radius:6px;font-size:1rem;box-sizing:border-box}
+button{width:100%;margin-top:20px;padding:12px;background:#c9a24a;color:#0b0b0b;border:0;border-radius:6px;font-weight:600;font-size:1rem;cursor:pointer}
+#err{color:#ff8a8a;margin-top:12px;text-align:center}
+a{color:#c9a24a}
+</style></head><body>
+<div class="box">
+  <h1>MUSTAKEEM - Login</h1>
+  <form id="f">
+    <label>Email<input id="email" type="email" required></label>
+    <label>Password<input id="pw" type="password" required></label>
+    <button type="submit">Login</button>
+  </form>
+  <div id="err"></div>
+  <p style="text-align:center;margin-top:16px"><a href="index.html">Website par wapas</a></p>
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const C = window.SALON_CONFIG;
+const sb = supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+sb.auth.getSession().then(({ data }) => { if (data.session) location.href = 'admin/dashboard.html'; });
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({
+    email: document.getElementById('email').value,
+    password: document.getElementById('pw').value
+  });
+  if (error) { document.getElementById('err').textContent = 'Login fail: ' + error.message; return; }
+  location.href = 'admin/dashboard.html';
+});
+</script></body></html>
